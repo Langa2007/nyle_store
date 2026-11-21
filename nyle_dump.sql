@@ -2,9 +2,9 @@
 -- PostgreSQL database dump
 --
 
-\restrict hKbAFKMqEmCCslMux4jORphJEOH2X8hBzK4tRBQJHRpcKBnBh2FNsQahA8CbqCG
+\restrict LzHDV0JDXrXZhzsNtFLAFcF80nN3dkcJLCMCpcuzUJdKKwhqwuJ2KbfjRmXAuDn
 
--- Dumped from database version 17.11 (59c914d)
+-- Dumped from database version 17.12 (14c6cec)
 -- Dumped by pg_dump version 18.6 (Debian 18.6-3)
 
 SET statement_timeout = 0;
@@ -2626,6 +2626,9 @@ COPY public.cart (id, user_id, session_id, created_at, updated_at) FROM stdin;
 1045	11	\N	2026-05-15 16:04:50.994054	2026-05-15 16:04:50.994054
 1044	10	\N	2026-05-05 18:07:30.973017	2026-05-05 18:24:04.744374
 1046	\N	s_1779115546822_v0kldhth	2026-05-18 14:46:29.966565	2026-05-18 14:46:29.966565
+1047	\N	s_1792404787488_vobtb6la	2026-10-19 10:13:08.422927	2026-10-19 10:13:08.422927
+1048	\N	s_1792404788013_27c1xxt4	2026-10-19 10:13:08.726733	2026-10-19 10:13:08.726733
+1049	\N	s_1792405044533_8p8zck0l	2026-10-19 10:17:25.409096	2026-10-19 10:17:25.409096
 \.
 
 
@@ -2959,7 +2962,7 @@ SELECT pg_catalog.setval('public.announcements_id_seq', 4, true);
 -- Name: cart_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.cart_id_seq', 1046, true);
+SELECT pg_catalog.setval('public.cart_id_seq', 1049, true);
 
 
 --
@@ -4025,5 +4028,5 @@ ALTER TABLE ONLY public.wishlist_items
 -- PostgreSQL database dump complete
 --
 
-\unrestrict hKbAFKMqEmCCslMux4jORphJEOH2X8hBzK4tRBQJHRpcKBnBh2FNsQahA8CbqCG
+\unrestrict LzHDV0JDXrXZhzsNtFLAFcF80nN3dkcJLCMCpcuzUJdKKwhqwuJ2KbfjRmXAuDn
 
