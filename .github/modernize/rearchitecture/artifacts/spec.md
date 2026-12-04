@@ -96,6 +96,7 @@ As an operator, I can start the backend with the existing configuration, inspect
 - **REQ-010**: The target backend MUST preserve configured CORS, cookies, rate limits, proxy handling, port configuration, and startup/health behavior.
 - **REQ-011**: Existing web, admin, and mobile clients MUST continue to work without client-side API contract changes.
 - **REQ-012**: The Express implementation MUST remain available as a fallback until Go runtime, contract, integration, and critical-flow verification passes.
+- **REQ-013**: The Go backend MUST provide an idempotent command equivalent to `createAdmin.js`, hashing the configured admin password and inserting only when the email is not already present.
 
 ### Key Entities
 

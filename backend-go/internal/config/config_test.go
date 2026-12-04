@@ -1,26 +1,92 @@
 package config
 
 import (
+	"net/url"
 	"strings"
 	"testing"
+
+	"github.com/jackc/pgx/v5"
 )
 
-func TestLoadFromUsesDatabaseURLPrecedenceAndPortDefault(t *testing.T) {
+func TestLoadFromDefaultsToNeonAndUsesPortDefault(t *testing.T) {
 	values := map[string]string{
-		"DATABASE_URL_NEON":  "postgres://neon/db",
-		"DATABASE_URL_LOCAL": "postgres://local/db",
-		"DATABASE_URL":       "postgres://default/db",
+		"DATABASE_URL_NEON":  "postgres://neon.example/db",
+		"DATABASE_URL_LOCAL": "jdbc:postgresql://localhost:5432/local_db",
 	}
 
 	cfg, err := LoadFrom(func(key string) string { return values[key] })
 	if err != nil {
 		t.Fatalf("LoadFrom() error = %v", err)
 	}
-	if cfg.DatabaseURL != values["DATABASE_URL_NEON"] {
-		t.Errorf("DatabaseURL = %q, want DATABASE_URL_NEON", cfg.DatabaseURL)
+	parsed, err := url.Parse(cfg.DatabaseURL)
+	if err != nil {
+		t.Fatalf("DatabaseURL is invalid: %v", err)
+	}
+	if cfg.DatabaseTarget != "neon" || parsed.Host != "neon.example" || parsed.Query().Get("sslmode") != "require" {
+		t.Errorf("unexpected default target/URL: target=%q host=%q sslmode=%q", cfg.DatabaseTarget, parsed.Host, parsed.Query().Get("sslmode"))
+	}
+	if got := parsed.Query().Get("search_path"); got != "public" {
+		t.Errorf("database search_path = %q, want public", got)
+	}
+	pgxConfig, err := pgx.ParseConfig(cfg.DatabaseURL)
+	if err != nil {
+		t.Fatalf("pgx rejected configured database URL: %v", err)
+	}
+	if got := pgxConfig.RuntimeParams["search_path"]; got != "public" {
+		t.Errorf("pgx search_path = %q, want public", got)
 	}
 	if cfg.Port != "5000" {
 		t.Errorf("Port = %q, want 5000", cfg.Port)
+	}
+}
+
+func TestLoadFromSelectsLocalDatabaseAndBuildsCredentials(t *testing.T) {
+	values := map[string]string{
+		"DATABASE_TARGET":             "local",
+		"DATABASE_URL_LOCAL":          "jdbc:postgresql://localhost:5432/nyle_store",
+		"DATABASE_URL_LOCAL_USERNAME": "local-user",
+		"DATABASE_URL_LOCAL_PASSWORD": "local-pass",
+		"DATABASE_URL_NEON":           "postgres://neon.example/db",
+		"PUBLIC_API_RATE_LIMIT_MAX":   "250",
+	}
+	cfg, err := LoadFrom(func(key string) string { return values[key] })
+	if err != nil {
+		t.Fatalf("LoadFrom() error = %v", err)
+	}
+	parsed, err := url.Parse(cfg.DatabaseURL)
+	if err != nil {
+		t.Fatalf("DatabaseURL is invalid: %v", err)
+	}
+	username := parsed.User.Username()
+	password, _ := parsed.User.Password()
+	if cfg.DatabaseTarget != "local" || parsed.Scheme != "postgresql" || username != "local-user" || password != "local-pass" {
+		t.Errorf("local connection target or credentials not applied")
+	}
+	if got := parsed.Query().Get("sslmode"); got != "disable" {
+		t.Errorf("local sslmode = %q, want disable", got)
+	}
+	if cfg.PublicAPIRateLimitMax != 250 {
+		t.Errorf("public rate limit = %d, want 250", cfg.PublicAPIRateLimitMax)
+	}
+}
+
+func TestLoadFromSupportsExplicitNeonSelectionAndSSLOverride(t *testing.T) {
+	values := map[string]string{
+		"DATABASE_TARGET":    "neon",
+		"DATABASE_URL_NEON":  "postgres://neon.example/db?sslmode=disable",
+		"DATABASE_URL_LOCAL": "postgres://localhost/db",
+		"DATABASE_SSLMODE":   "verify-full",
+	}
+	cfg, err := LoadFrom(func(key string) string { return values[key] })
+	if err != nil {
+		t.Fatalf("LoadFrom() error = %v", err)
+	}
+	parsed, err := url.Parse(cfg.DatabaseURL)
+	if err != nil {
+		t.Fatalf("DatabaseURL is invalid: %v", err)
+	}
+	if cfg.DatabaseTarget != "neon" || parsed.Query().Get("sslmode") != "verify-full" {
+		t.Errorf("Neon target/SSL override not applied")
 	}
 }
 
@@ -43,6 +109,17 @@ func TestLoadFromRejectsInvalidPort(t *testing.T) {
 	})
 	if err == nil || !strings.Contains(err.Error(), "PORT") {
 		t.Fatalf("LoadFrom() error = %v, want PORT validation error", err)
+	}
+}
+
+func TestLoadFromRejectsUnknownDatabaseTargetAndInvalidRateLimit(t *testing.T) {
+	for _, values := range []map[string]string{
+		{"DATABASE_TARGET": "remote", "DATABASE_URL_NEON": "postgres://neon.example/db"},
+		{"DATABASE_URL": "postgres://localhost/db", "PUBLIC_API_RATE_LIMIT_MAX": "0"},
+	} {
+		if _, err := LoadFrom(func(key string) string { return values[key] }); err == nil {
+			t.Errorf("LoadFrom(%v) succeeded, want validation error", values)
+		}
 	}
 }
 

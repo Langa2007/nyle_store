@@ -2,7 +2,11 @@ module github.com/langa2007/nyle_store/backend-go
 
 go 1.25.0
 
-require github.com/jackc/pgx/v5 v5.13.0
+require (
+	github.com/DATA-DOG/go-sqlmock v1.5.2
+	github.com/jackc/pgx/v5 v5.13.0
+	golang.org/x/crypto v0.41.0
+)
 
 require (
 	github.com/jackc/pgpassfile v1.0.0 // indirect

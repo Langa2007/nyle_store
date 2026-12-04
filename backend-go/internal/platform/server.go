@@ -25,7 +25,7 @@ func NewHandler(cfg config.Config) http.Handler {
 		writeNotFound(w, r)
 	})
 
-	return requestLogger(cors(cfg, mux))
+	return requestLogger(cors(cfg, publicAPIRateLimit(cfg.PublicAPIRateLimitMax, mux)))
 }
 
 func requestLogger(next http.Handler) http.Handler {

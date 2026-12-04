@@ -79,14 +79,23 @@ The backend entrypoint is `index.js`. It serves the Express API and initializes 
 
 ### Go backend (parity development only)
 
-The Go service is being ported in verified batches and currently provides only the service foundation and health routes. Keep using the Express backend above until route parity and critical workflows are verified.
+The Go service is being ported in verified batches and currently provides the service foundation, health routes, and global unsafe-API rate limiting. Authentication routes and the remaining API routes are not yet ported; keep using Express until route parity and critical workflows are verified.
 
 ```bash
 cd backend-go
 go run ./cmd/api
 ```
 
-The Go service reads the existing root `.env` when run from `backend-go/`, defaults to port `5000`, and requires a PostgreSQL URL. It does not initialize or migrate the existing schema.
+The Go service loads `.env` from its current directory, then falls back to the repository-root `.env` when started from `backend-go/`. It does not copy or move the existing environment file. Set `DATABASE_TARGET=local` or `DATABASE_TARGET=neon`; if unset, it prefers Neon when configured, then local, then `DATABASE_URL`. Local JDBC URLs are supported, and local username/password can be supplied separately with `DATABASE_URL_LOCAL_USERNAME` and `DATABASE_URL_LOCAL_PASSWORD`. `DATABASE_SSLMODE` overrides the target-specific default (`disable` for local, `require` for Neon). The service defaults to port `5000` and does not initialize or migrate the existing schema.
+
+The Go equivalent of `createAdmin.js` is available as:
+
+```bash
+cd backend-go
+go run ./cmd/create-admin
+```
+
+Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in the environment or `.env`. The command hashes passwords with bcrypt cost 10, inserts into `users` only when the email is absent, and leaves an existing user unchanged.
 
 ### 2. Storefront
 

@@ -1,0 +1,155 @@
+batch_id: "B02"
+completed_tasks: ["T035", "T036", "T037"]
+blocked_tasks: []
+files_changed:
+  T035:
+    - file: "backend-go/cmd/create-admin/main.go"
+      change_type: "created"
+      description: "Added Go command to read configured admin inputs and create an admin in the selected database."
+    - file: "backend-go/internal/adminseed/adminseed.go"
+      change_type: "created"
+      description: "Added idempotent bcrypt-backed admin insertion matching createAdmin.js."
+    - file: "backend-go/internal/adminseed/adminseed_test.go"
+      change_type: "created"
+      description: "Added tests for bcrypt insertion and existing-user no-op behavior."
+  T036:
+    - file: "backend-go/internal/config/config.go"
+      change_type: "modified"
+      description: "Added local/Neon selection, JDBC URL normalization, local credentials, TLS defaults, and public search path."
+    - file: "backend-go/internal/config/config_test.go"
+      change_type: "modified"
+      description: "Covered database target selection, credentials, SSL overrides, and rate-limit configuration."
+  T037:
+    - file: "backend-go/internal/platform/ratelimit.go"
+      change_type: "created"
+      description: "Added global limiter middleware and reusable named rate-limit policies."
+    - file: "backend-go/internal/platform/server.go"
+      change_type: "modified"
+      description: "Applied the global limiter to unsafe non-auth API requests."
+    - file: "backend-go/internal/platform/server_test.go"
+      change_type: "modified"
+      description: "Verified global limiter skip behavior, threshold, and headers."
+  Cross-cutting:
+    - file: "backend-go/go.mod"
+      change_type: "modified"
+      description: "Added bcrypt and SQL mock dependencies."
+    - file: "backend-go/go.sum"
+      change_type: "modified"
+      description: "Recorded dependency checksums."
+    - file: "README.md"
+      change_type: "modified"
+      description: "Documented database selection, partial Go coverage, and admin bootstrap usage."
+    - file: ".github/modernize/rearchitecture/artifacts/spec.md"
+      change_type: "modified"
+      description: "Added the explicit admin bootstrap requirement."
+    - file: ".github/modernize/rearchitecture/artifacts/plan.md"
+      change_type: "modified"
+      description: "Recorded database/rate-limit work and the admin bootstrap phase/task."
+    - file: ".github/modernize/rearchitecture/artifacts/checkpoints/plan-to-tasks.yaml"
+      change_type: "modified"
+      description: "Mapped the new implementation tasks to plan items."
+    - file: ".github/modernize/rearchitecture/artifacts/checkpoints/tasks-to-impl.yaml"
+      change_type: "modified"
+      description: "Recorded completed task evidence and current migration progress."
+upstream_artifacts_consumed:
+  T035:
+    - artifact: ".github/modernize/rearchitecture/artifacts/spec.md#REQ-013"
+      used_for: "Admin bootstrap behavior."
+    - artifact: "createAdmin.js"
+      used_for: "Existing bcrypt cost, email existence check, and insertion contract."
+  T036:
+    - artifact: "db/connect.js"
+      used_for: "Existing database URL precedence and public schema behavior."
+    - artifact: "sync-db.js"
+      used_for: "JDBC URL and separate local credential conventions."
+  T037:
+    - artifact: "middleware/rateLimit.js"
+      used_for: "Existing skip rules, limits, and 429 messages."
+evidence_mapping:
+  T035:
+    - upstream: "createAdmin.js#createAdmin"
+      output: "backend-go/internal/adminseed/adminseed.go"
+      evidence: "go test -race ./internal/adminseed verifies bcrypt and idempotent behavior."
+  T036:
+    - upstream: "db/connect.js#connectionString"
+      output: "backend-go/internal/config/config.go"
+      evidence: "go test -race ./internal/config verifies local, Neon, and generic URL selection."
+  T037:
+    - upstream: "middleware/rateLimit.js#publicLimiter"
+      output: "backend-go/internal/platform/ratelimit.go"
+      evidence: "go test -race ./internal/platform verifies unsafe API threshold and skip behavior."
+source_references:
+  T035:
+    source_files:
+      - file: "createAdmin.js"
+        methods_read: ["createAdmin"]
+    notes: "Preserved bcrypt cost 10, existing-email no-op, and users(name,email,password,is_admin) insertion."
+  T036:
+    source_files:
+      - file: "db/connect.js"
+        methods_read: ["connectionString"]
+      - file: "sync-db.js"
+        methods_read: ["databaseUrl"]
+    notes: "Uses explicit selection while retaining Neon-first default precedence and local JDBC credential support."
+  T037:
+    source_files:
+      - file: "middleware/rateLimit.js"
+        methods_read: ["createLimiter", "isSafeReadMethod", "isAuthOrRecoveryPath", "publicLimiter"]
+    notes: "Global unsafe API limiter is wired; named limiters are policy instances for routes as they are ported."
+traceability:
+  - requirement: "REQ-013"
+    plan_item: "1.2"
+    task: "T035"
+    files: ["backend-go/cmd/create-admin/main.go", "backend-go/internal/adminseed/adminseed.go"]
+    source_files: ["createAdmin.js"]
+    status: "completed"
+  - requirement: "REQ-009"
+    plan_item: "1.1"
+    task: "T036"
+    files: ["backend-go/internal/config/config.go"]
+    source_files: ["db/connect.js", "sync-db.js"]
+    status: "completed"
+  - requirement: "REQ-010"
+    plan_item: "1.1"
+    task: "T036"
+    files: ["backend-go/internal/config/config.go"]
+    source_files: ["db/connect.js"]
+    status: "completed"
+  - requirement: "REQ-010"
+    plan_item: "1.1"
+    task: "T037"
+    files: ["backend-go/internal/platform/ratelimit.go", "backend-go/internal/platform/server.go"]
+    source_files: ["middleware/rateLimit.js"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: "HIGH"
+    message: "User, admin, and vendor authentication endpoints are still not ported to Go; Express remains the active backend."
+  - severity: "MEDIUM"
+    message: "Named route limiters are defined but only the global unsafe-API limiter is wired until corresponding Go routes are implemented."
+test_results:
+  T035:
+    command: "cd backend-go && go test -race ./internal/adminseed"
+    passed: 2
+    failed: 0
+    skipped: 0
+    failures: []
+  T036:
+    command: "cd backend-go && go test -race ./internal/config"
+    passed: 7
+    failed: 0
+    skipped: 0
+    failures: []
+  T037:
+    command: "cd backend-go && go test -race ./internal/platform"
+    passed: 11
+    failed: 0
+    skipped: 0
+    failures: []
+  Cross-cutting:
+    command: "cd backend-go && go test -race ./... && go vet ./... && go build ./..."
+    passed: 20
+    failed: 0
+    skipped: 0
+    failures: []

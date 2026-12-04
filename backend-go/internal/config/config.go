@@ -5,16 +5,19 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
 )
 
 type Config struct {
-	Port           string
-	DatabaseURL    string
-	RedisURL       string
-	AllowedOrigins []string
+	Port                  string
+	DatabaseTarget        string
+	DatabaseURL           string
+	RedisURL              string
+	PublicAPIRateLimitMax int
+	AllowedOrigins        []string
 }
 
 func Load() (Config, error) {
@@ -111,13 +114,51 @@ func validEnvKey(key string) bool {
 }
 
 func LoadFrom(getenv func(string) string) (Config, error) {
-	databaseURL := firstNonEmpty(
-		getenv("DATABASE_URL_NEON"),
-		getenv("DATABASE_URL_LOCAL"),
-		getenv("DATABASE_URL"),
-	)
-	if databaseURL == "" {
-		return Config{}, fmt.Errorf("database URL is required (DATABASE_URL_NEON, DATABASE_URL_LOCAL, or DATABASE_URL)")
+	localURL := strings.TrimSpace(getenv("DATABASE_URL_LOCAL"))
+	neonURL := strings.TrimSpace(getenv("DATABASE_URL_NEON"))
+	target := strings.ToLower(strings.TrimSpace(getenv("DATABASE_TARGET")))
+	if target == "" {
+		switch {
+		case neonURL != "":
+			target = "neon"
+		case localURL != "":
+			target = "local"
+		case strings.TrimSpace(getenv("DATABASE_URL")) != "":
+			target = "default"
+		}
+	}
+
+	sslMode := strings.TrimSpace(getenv("DATABASE_SSLMODE"))
+	var rawDatabaseURL, dbUser, dbPassword, defaultSSLMode, sourceName string
+	switch target {
+	case "neon":
+		rawDatabaseURL = neonURL
+		defaultSSLMode = "require"
+		sourceName = "DATABASE_URL_NEON"
+	case "local":
+		rawDatabaseURL = localURL
+		dbUser = getenv("DATABASE_URL_LOCAL_USERNAME")
+		dbPassword = getenv("DATABASE_URL_LOCAL_PASSWORD")
+		defaultSSLMode = "disable"
+		sourceName = "DATABASE_URL_LOCAL"
+	case "default":
+		rawDatabaseURL = strings.TrimSpace(getenv("DATABASE_URL"))
+		defaultSSLMode = "require"
+		sourceName = "DATABASE_URL"
+	case "":
+		return Config{}, fmt.Errorf("database URL is required (set DATABASE_URL_NEON, DATABASE_URL_LOCAL, or DATABASE_URL)")
+	default:
+		return Config{}, fmt.Errorf("DATABASE_TARGET must be local, neon, or default")
+	}
+	if rawDatabaseURL == "" {
+		return Config{}, fmt.Errorf("%s is required for DATABASE_TARGET=%s", sourceName, target)
+	}
+	if sslMode == "" {
+		sslMode = defaultSSLMode
+	}
+	databaseURL, err := normalizeDatabaseURL(rawDatabaseURL, dbUser, dbPassword, sslMode)
+	if err != nil {
+		return Config{}, fmt.Errorf("invalid database URL for target %s: %w", target, err)
 	}
 
 	port := strings.TrimSpace(getenv("PORT"))
@@ -127,6 +168,14 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 	portNumber, err := strconv.Atoi(port)
 	if err != nil || portNumber < 1 || portNumber > 65535 {
 		return Config{}, fmt.Errorf("PORT must be an integer between 1 and 65535")
+	}
+
+	publicRateLimit := 600
+	if rawLimit := strings.TrimSpace(getenv("PUBLIC_API_RATE_LIMIT_MAX")); rawLimit != "" {
+		publicRateLimit, err = strconv.Atoi(rawLimit)
+		if err != nil || publicRateLimit < 1 {
+			return Config{}, fmt.Errorf("PUBLIC_API_RATE_LIMIT_MAX must be a positive integer")
+		}
 	}
 
 	origins := []string{
@@ -140,11 +189,36 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 	}
 
 	return Config{
-		Port:           port,
-		DatabaseURL:    databaseURL,
-		RedisURL:       firstNonEmpty(getenv("REDIS_URL"), "redis://127.0.0.1:6379"),
-		AllowedOrigins: nonEmpty(origins),
+		Port:                  port,
+		DatabaseTarget:        target,
+		DatabaseURL:           databaseURL,
+		RedisURL:              firstNonEmpty(getenv("REDIS_URL"), "redis://127.0.0.1:6379"),
+		PublicAPIRateLimitMax: publicRateLimit,
+		AllowedOrigins:        nonEmpty(origins),
 	}, nil
+}
+
+func normalizeDatabaseURL(raw, username, password, sslMode string) (string, error) {
+	raw = strings.TrimPrefix(strings.TrimSpace(raw), "jdbc:")
+	parsed, err := url.Parse(raw)
+	if err != nil {
+		return "", err
+	}
+	if parsed.Scheme != "postgres" && parsed.Scheme != "postgresql" {
+		return "", fmt.Errorf("expected a postgres or postgresql URL")
+	}
+	if username = strings.TrimSpace(username); parsed.User == nil && username != "" {
+		if password != "" {
+			parsed.User = url.UserPassword(username, password)
+		} else {
+			parsed.User = url.User(username)
+		}
+	}
+	query := parsed.Query()
+	query.Set("sslmode", sslMode)
+	query.Set("search_path", "public")
+	parsed.RawQuery = query.Encode()
+	return parsed.String(), nil
 }
 
 func firstNonEmpty(values ...string) string {

@@ -92,3 +92,49 @@ func TestDisallowedOriginReturnsExplicitError(t *testing.T) {
 		t.Errorf("details = %q, want CORS rejection", body["details"])
 	}
 }
+
+func TestPublicRateLimitAppliesOnlyToUnsafeNonAuthAPIRequests(t *testing.T) {
+	handler := NewHandler(config.Config{PublicAPIRateLimitMax: 1})
+
+	for range 2 {
+		recorder := httptest.NewRecorder()
+		handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/api", nil))
+		if recorder.Code != http.StatusOK {
+			t.Fatalf("safe health request status = %d, want 200", recorder.Code)
+		}
+	}
+
+	for range 2 {
+		recorder := httptest.NewRecorder()
+		handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/api/auth/login", nil))
+		if recorder.Code == http.StatusTooManyRequests {
+			t.Fatal("auth path should be excluded from the global public limiter")
+		}
+	}
+
+	first := httptest.NewRecorder()
+	handler.ServeHTTP(first, httptest.NewRequest(http.MethodPost, "/api/mutate", nil))
+	if first.Header().Get("RateLimit-Limit") != "1" {
+		t.Fatalf("first public request limit header = %q, want 1", first.Header().Get("RateLimit-Limit"))
+	}
+
+	second := httptest.NewRecorder()
+	handler.ServeHTTP(second, httptest.NewRequest(http.MethodPost, "/api/mutate", nil))
+	if second.Code != http.StatusTooManyRequests {
+		t.Fatalf("second public request status = %d, want 429", second.Code)
+	}
+	if got := second.Header().Get("RateLimit-Remaining"); got != "0" {
+		t.Errorf("remaining header = %q, want 0", got)
+	}
+}
+
+func TestClientIPUsesForwardedChainAndIgnoresCustomClientHeader(t *testing.T) {
+	request := httptest.NewRequest(http.MethodPost, "/api/mutate", nil)
+	request.RemoteAddr = "192.0.2.10:1234"
+	request.Header.Set("X-Forwarded-For", "198.51.100.5, 192.0.2.20")
+	request.Header.Set("X-Client-IP", "203.0.113.99")
+
+	if got := clientIP(request); got != "192.0.2.20" {
+		t.Errorf("clientIP() = %q, want nearest forwarded address", got)
+	}
+}

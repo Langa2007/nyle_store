@@ -2,7 +2,9 @@ plan: plan.md
 status: complete
 plan_items:
   - id: 1.1
-    tasks: [T001, T002, T003, T004, T005]
+    tasks: [T001, T002, T003, T004, T005, T036, T037]
+  - id: 1.2
+    tasks: [T035]
   - id: 2.1
     tasks: [T006, T007, T008, T009, T010]
   - id: 3.1

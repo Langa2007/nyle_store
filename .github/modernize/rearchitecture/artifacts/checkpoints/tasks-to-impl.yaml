@@ -1,13 +1,13 @@
 metadata:
-  generated: "2026-03-19"
+  generated: "2026-12-04"
   source_tasks: ".github/modernize/rearchitecture/artifacts/plan.md"
-  last_updated: "2026-03-19"
+  last_updated: "2026-12-04"
 summary:
-  total_tasks: 34
-  completed_tasks: 5
+  total_tasks: 37
+  completed_tasks: 8
   in_progress_tasks: 0
   pending_tasks: 29
-  completion_percentage: 14.7
+  completion_percentage: 21.6
 tasks:
   - task_id: "T001"
     description: "Create isolated Go module and staged backend documentation."
@@ -147,6 +147,92 @@ tasks:
       plan_item: "1.1"
       requirements: ["REQ-001", "REQ-010"]
       full_trace: "REQ-001/010 → 1.1 → T005 → backend-go/internal/platform tests"
+  - task_id: "T035"
+    description: "Add idempotent Go admin bootstrap command."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/cmd/create-admin/main.go"
+          changes:
+            - change_type: "added"
+              description: "Loads the configured environment and database, validates admin inputs, and reports create/already-exists outcomes."
+        - file: "backend-go/internal/adminseed/adminseed.go"
+          changes:
+            - change_type: "added"
+              description: "Hashes with bcrypt cost 10 and inserts only if the email is absent."
+        - file: "backend-go/internal/adminseed/adminseed_test.go"
+          changes:
+            - change_type: "added"
+              description: "Verifies bcrypt insertion and no-op behavior for existing users."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && go test -race ./internal/adminseed"
+        passed: 2
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Admin creation and existing-user behavior verified using SQL mocks."
+    upstream_trace:
+      plan_item: "1.2"
+      requirements: ["REQ-009", "REQ-013"]
+      full_trace: "REQ-009/013 → 1.2 → T035 → backend-go/cmd/create-admin and internal/adminseed"
+  - task_id: "T036"
+    description: "Add local/Neon database selection and URL normalization."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/config/config.go"
+          changes:
+            - change_type: "modified"
+              description: "Selects Neon/local/default targets, normalizes JDBC URLs, applies local credentials and TLS defaults, and sets public search_path."
+        - file: "backend-go/internal/config/config_test.go"
+          changes:
+            - change_type: "modified"
+              description: "Covers default/explicit targets, local credentials, SSL overrides, and rate-limit configuration."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && go test -race ./internal/config"
+        passed: 7
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Configuration tests passed without reading or printing the root .env."
+    upstream_trace:
+      plan_item: "1.1"
+      requirements: ["REQ-009", "REQ-010"]
+      full_trace: "REQ-009/010 → 1.1 → T036 → backend-go/internal/config"
+  - task_id: "T037"
+    description: "Add Go global unsafe-API rate limiting and reusable policy definitions."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/platform/ratelimit.go"
+          changes:
+            - change_type: "added"
+              description: "Adds standard rate-limit headers, 429 responses, public API skip rules, and named route policy instances."
+        - file: "backend-go/internal/platform/server.go"
+          changes:
+            - change_type: "modified"
+              description: "Applies the global limiter to unsafe non-auth API requests."
+        - file: "backend-go/internal/platform/server_test.go"
+          changes:
+            - change_type: "modified"
+              description: "Covers safe/auth skips, threshold enforcement, and response headers."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && go test -race ./internal/platform"
+        passed: 11
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "All platform tests, including the global limiter and proxy-address cases, passed."
+    upstream_trace:
+      plan_item: "1.1"
+      requirements: ["REQ-010"]
+      full_trace: "REQ-010 → 1.1 → T037 → backend-go/internal/platform"
 pending_tasks:
   - task_id: "T006"
     description: "Port user authentication."

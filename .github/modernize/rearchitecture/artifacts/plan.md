@@ -1,6 +1,6 @@
 # Implementation Plan: Go Backend Parity Migration
 
-**Date**: 2026-03-19 | **Spec**: `spec.md`
+**Date**: 2026-12-04 | **Spec**: `spec.md`
 
 ## Summary
 
@@ -27,7 +27,11 @@ No source-to-Go migration guideline was found in the available guideline search.
 
 ### Step 1.1: [Cross-cutting] Establish Go service and verification foundation
 - **Requirements**: REQ-001, REQ-009, REQ-010, REQ-012
-- **Description**: Create an isolated `backend-go/` module with configuration validation, PostgreSQL connection, health endpoints, request logging, CORS/cookie handling, explicit error responses, and a test harness. Keep the existing Node startup untouched.
+- **Description**: Create an isolated `backend-go/` module with validated local/Neon configuration, PostgreSQL connection, health endpoints, request logging, CORS/cookie handling, global and route-specific rate-limit policies, explicit error responses, and a test harness. Keep the existing Node startup untouched.
+
+### Step 1.2: [Cross-cutting] Add repeatable administrator bootstrap
+- **Requirements**: REQ-009, REQ-013
+- **Description**: Provide a Go CLI equivalent of the existing admin creation script that reads the existing environment/database configuration, uses bcrypt cost 10, and does not modify an existing account.
 
 ### Step 2.1: [Cross-cutting] Port identity and authorization flows
 - **Requirements**: REQ-002, REQ-003, REQ-010
@@ -66,6 +70,9 @@ No source-to-Go migration guideline was found in the available guideline search.
 - [x] T003 [Plan:1.1] Add PostgreSQL pool, health routes, HTTP middleware, and test server helpers in `backend-go/internal/platform/`.
 - [x] T004 [Plan:1.1] Add PostgreSQL/Redis test services in `backend-go/compose.test.yml`.
 - [x] T005 [Plan:1.1] Add startup and health tests for the Go service in `backend-go/internal/platform/`.
+- [x] T035 [Plan:1.2] Add an idempotent Go admin bootstrap command in `backend-go/cmd/create-admin/` and `backend-go/internal/adminseed/` [Source: createAdmin.js].
+- [x] T036 [Plan:1.1] Add explicit local/Neon database selection, JDBC URL normalization, local credentials, TLS defaults, and `public` search path in `backend-go/internal/config/` [Source: db/connect.js, sync-db.js].
+- [x] T037 [Plan:1.1] Add global unsafe-API rate limiting and reusable route-specific policies in `backend-go/internal/platform/` [Source: middleware/rateLimit.js].
 
 ### Phase 2: Foundational Identity and Persistence
 
@@ -130,6 +137,7 @@ No source-to-Go migration guideline was found in the available guideline search.
 | REQ-010 | Preserve middleware and runtime behavior | 1.1, 2.1, 7.1 | platform middleware and startup tests |
 | REQ-011 | Keep clients compatible | 3.1, 4.1, 5.1, 6.1, 8.1 | end-to-end contract suite |
 | REQ-012 | Retain Express fallback until verified | 1.1, 8.1 | separate startup paths and cutover evidence |
+| REQ-013 | Provide idempotent Go admin bootstrap | 1.2 | `backend-go/cmd/create-admin/`, `backend-go/internal/adminseed/` |
 
 ## Project Structure
 
