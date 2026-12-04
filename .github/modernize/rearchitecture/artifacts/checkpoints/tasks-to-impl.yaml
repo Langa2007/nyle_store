@@ -1,0 +1,288 @@
+metadata:
+  generated: "2026-03-19"
+  source_tasks: ".github/modernize/rearchitecture/artifacts/plan.md"
+  last_updated: "2026-03-19"
+summary:
+  total_tasks: 34
+  completed_tasks: 5
+  in_progress_tasks: 0
+  pending_tasks: 29
+  completion_percentage: 14.7
+tasks:
+  - task_id: "T001"
+    description: "Create isolated Go module and staged backend documentation."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/go.mod"
+          changes:
+            - change_type: "added"
+              description: "Created isolated Go module and PostgreSQL dependency."
+        - file: "backend-go/cmd/api/main.go"
+          changes:
+            - change_type: "added"
+              description: "Added startup, database check, and graceful shutdown."
+        - file: "README.md"
+          changes:
+            - change_type: "modified"
+              description: "Documented partial status; Express remains default."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && go build -o /tmp/nyle-backend-go ./cmd/api"
+        passed: 1
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Build succeeded."
+    upstream_trace:
+      plan_item: "1.1"
+      requirements: ["REQ-012"]
+      full_trace: "REQ-012 → 1.1 → T001 → README.md, backend-go/cmd/api/main.go"
+  - task_id: "T002"
+    description: "Add validated environment configuration."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/config/config.go"
+          changes:
+            - change_type: "added"
+              description: "Added dotenv parsing, DB URL precedence, port validation, and allowed origins."
+        - file: "backend-go/internal/config/config_test.go"
+          changes:
+            - change_type: "added"
+              description: "Added config and dotenv parser tests."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && go test -race ./internal/config"
+        passed: 4
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Configuration tests passed."
+    upstream_trace:
+      plan_item: "1.1"
+      requirements: ["REQ-010"]
+      full_trace: "REQ-010 → 1.1 → T002 → backend-go/internal/config"
+  - task_id: "T003"
+    description: "Add PostgreSQL startup, health routes, and HTTP middleware."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/platform/database.go"
+          changes:
+            - change_type: "added"
+              description: "Added PostgreSQL pool and TLS-required default."
+        - file: "backend-go/internal/platform/server.go"
+          changes:
+            - change_type: "added"
+              description: "Added health routes, CORS, request logging, and explicit CORS error response."
+        - file: "backend-go/internal/platform/database_test.go"
+          changes:
+            - change_type: "added"
+              description: "Tests database TLS defaults."
+        - file: "backend-go/internal/platform/server_test.go"
+          changes:
+            - change_type: "added"
+              description: "Tests health, CORS, and HTTP behavior."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && go test -race ./internal/platform"
+        passed: 9
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Live GET /, GET /api, and local CORS OPTIONS probes passed against isolated PostgreSQL."
+    upstream_trace:
+      plan_item: "1.1"
+      requirements: ["REQ-001", "REQ-009", "REQ-010"]
+      full_trace: "REQ-001/009/010 → 1.1 → T003 → backend-go/internal/platform"
+  - task_id: "T004"
+    description: "Add PostgreSQL and Redis test services."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/compose.test.yml"
+          changes:
+            - change_type: "added"
+              description: "Added loopback-only PostgreSQL and Redis test containers."
+    verification:
+      build_passed: true
+      test_results:
+        command: "docker compose -p nyle-store-go-test -f backend-go/compose.test.yml config --quiet"
+        passed: 1
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Both services became healthy and were stopped after runtime probes."
+    upstream_trace:
+      plan_item: "1.1"
+      requirements: ["REQ-009"]
+      full_trace: "REQ-009 → 1.1 → T004 → backend-go/compose.test.yml"
+  - task_id: "T005"
+    description: "Add startup and health tests."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/config/config_test.go"
+          changes:
+            - change_type: "added"
+              description: "Validates configuration failure and defaults."
+        - file: "backend-go/internal/platform/server_test.go"
+          changes:
+            - change_type: "added"
+              description: "Exercises HTTP health endpoints and CORS behavior."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && go test -race ./..."
+        passed: 13
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Race-enabled test suite passed."
+    upstream_trace:
+      plan_item: "1.1"
+      requirements: ["REQ-001", "REQ-010"]
+      full_trace: "REQ-001/010 → 1.1 → T005 → backend-go/internal/platform tests"
+pending_tasks:
+  - task_id: "T006"
+    description: "Port user authentication."
+    blocked_by: []
+    priority: "P1"
+  - task_id: "T007"
+    description: "Port admin authentication."
+    blocked_by: ["T006"]
+    priority: "P1"
+  - task_id: "T008"
+    description: "Port vendor authentication."
+    blocked_by: ["T006"]
+    priority: "P1"
+  - task_id: "T009"
+    description: "Port password reset flows."
+    blocked_by: ["T006", "T008"]
+    priority: "P1"
+  - task_id: "T010"
+    description: "Add identity contract tests."
+    blocked_by: ["T006", "T007", "T008", "T009"]
+    priority: "P1"
+  - task_id: "T011"
+    description: "Port catalog search and product reads."
+    blocked_by: ["T003"]
+    priority: "P1"
+  - task_id: "T012"
+    description: "Port cart flows."
+    blocked_by: ["T003"]
+    priority: "P1"
+  - task_id: "T013"
+    description: "Port wishlist and recently viewed flows."
+    blocked_by: ["T003"]
+    priority: "P1"
+  - task_id: "T014"
+    description: "Port saved locations and cookie preferences."
+    blocked_by: ["T006"]
+    priority: "P1"
+  - task_id: "T015"
+    description: "Port order workflows."
+    blocked_by: ["T011", "T012"]
+    priority: "P1"
+  - task_id: "T016"
+    description: "Add commerce integration tests."
+    blocked_by: ["T011", "T012", "T013", "T014", "T015"]
+    priority: "P1"
+  - task_id: "T017"
+    description: "Port vendor profile and product management."
+    blocked_by: ["T008"]
+    priority: "P1"
+  - task_id: "T018"
+    description: "Port vendor leads and signup links."
+    blocked_by: ["T008"]
+    priority: "P2"
+  - task_id: "T019"
+    description: "Port partner applications."
+    blocked_by: ["T003"]
+    priority: "P2"
+  - task_id: "T020"
+    description: "Add vendor and partner integration tests."
+    blocked_by: ["T017", "T018", "T019"]
+    priority: "P1"
+  - task_id: "T021"
+    description: "Port admin product operations."
+    blocked_by: ["T007", "T011"]
+    priority: "P1"
+  - task_id: "T022"
+    description: "Port admin vendors, users, orders, categories, and hero slides."
+    blocked_by: ["T007", "T015", "T017"]
+    priority: "P1"
+  - task_id: "T023"
+    description: "Port admin notifications."
+    blocked_by: ["T007", "T017"]
+    priority: "P2"
+  - task_id: "T024"
+    description: "Add administrator contract tests."
+    blocked_by: ["T021", "T022", "T023"]
+    priority: "P1"
+  - task_id: "T025"
+    description: "Port FAQs, support, reports, and reviews."
+    blocked_by: ["T007"]
+    priority: "P2"
+  - task_id: "T026"
+    description: "Port newsletter, hero, and public content."
+    blocked_by: ["T003"]
+    priority: "P2"
+  - task_id: "T027"
+    description: "Add public content and support tests."
+    blocked_by: ["T025", "T026"]
+    priority: "P2"
+  - task_id: "T028"
+    description: "Port media uploads and email delivery."
+    blocked_by: ["T017", "T018"]
+    priority: "P1"
+  - task_id: "T029"
+    description: "Port Redis email jobs and queue administration."
+    blocked_by: ["T004"]
+    priority: "P2"
+  - task_id: "T030"
+    description: "Test email, upload, and queue integrations."
+    blocked_by: ["T028", "T029"]
+    priority: "P2"
+  - task_id: "T031"
+    description: "Assert mounted route manifest coverage."
+    blocked_by: ["T006", "T009", "T011", "T014", "T017", "T018", "T019", "T021", "T022", "T023", "T025", "T026"]
+    priority: "P1"
+  - task_id: "T032"
+    description: "Add Express-versus-Go contract tests."
+    blocked_by: ["T031"]
+    priority: "P1"
+  - task_id: "T033"
+    description: "Verify complete customer, vendor, admin, support, and queue journeys."
+    blocked_by: ["T010", "T016", "T020", "T024", "T027", "T030", "T032"]
+    priority: "P1"
+  - task_id: "T034"
+    description: "Document verified cutover while retaining the Express fallback."
+    blocked_by: ["T033"]
+    priority: "P1"
+untracked_changes: []
+traceability_chain:
+  - chain_id: "REQ-001-B01"
+    requirement: "REQ-001"
+    plan_phase: "Phase 1"
+    plan_item: "1.1"
+    tasks: ["T003", "T005"]
+    files: ["backend-go/internal/platform/server.go", "backend-go/internal/platform/server_test.go"]
+    status: "partial"
+  - chain_id: "REQ-012-B01"
+    requirement: "REQ-012"
+    plan_phase: "Phase 1"
+    plan_item: "1.1"
+    tasks: ["T001"]
+    files: ["README.md", "backend-go/cmd/api/main.go"]
+    status: "complete"
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "The Go service currently implements only root/API health routes; route parity is incomplete."
+  blocking_issues: []

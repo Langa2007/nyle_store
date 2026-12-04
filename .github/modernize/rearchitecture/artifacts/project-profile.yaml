@@ -1,0 +1,48 @@
+project:
+  scope_path: "."
+  loc: 56448
+  languages: [javascript]
+  git: true
+  structure:
+    controllers: "Existing backend request handlers"
+    routes: "Existing backend route definitions"
+    models: "Existing PostgreSQL data models"
+    services: "Existing backend integration services"
+    db: "Database-related assets"
+    admin-dashboard: "Separate administrator client application"
+    admin-vue: "Separate administrator client application"
+    buyer_mobile_app: "Separate buyer mobile application"
+    nyle-frontend: "Separate storefront frontend"
+  notes: "JavaScript repository with the Express backend and separate client applications; requested Go implementation is isolated in backend-go."
+
+assessment:
+  change_type: rewrite
+  rationale: |
+    Replace the existing Node/Express server implementation with a standalone Go backend while retaining the old Node backend as an untouched fallback. The requested backend uses the existing PostgreSQL schema and preserves the routes and observable behavior; client applications are explicitly out of scope.
+  transformations:
+    - fromStack: Node.js / Express
+      fromStackVersion: existing version to be confirmed from repository
+      toStack: Go
+      toStackVersion: unspecified by user
+  grouping_needed: false
+  deep_planning: undecided
+
+progress_sync:
+  run_id: 807cebe4-d31b-4ac1-bb35-e843e6271290
+  grouping_mode: none
+  execution_mode: saved
+  plan_start_time: null
+  plan_completed_time: null
+  execution_start_time: null
+  execution_completed_time: null
+  validation_start_time: null
+  validation_completed_time: null
+  total_phases: 0
+  completed_phases: 0
+  total_modules: 4
+  completed_modules: 0
+  total_tasks: 0
+  completed_tasks: 0
+  total_commits: 465
+  build_verified: false
+  test_verified: false

@@ -1,0 +1,19 @@
+plan: plan.md
+status: complete
+plan_items:
+  - id: 1.1
+    tasks: [T001, T002, T003, T004, T005]
+  - id: 2.1
+    tasks: [T006, T007, T008, T009, T010]
+  - id: 3.1
+    tasks: [T011, T012, T013, T014, T015, T016]
+  - id: 4.1
+    tasks: [T017, T018, T019, T020]
+  - id: 5.1
+    tasks: [T021, T022, T023, T024]
+  - id: 6.1
+    tasks: [T025, T026, T027]
+  - id: 7.1
+    tasks: [T028, T029, T030]
+  - id: 8.1
+    tasks: [T031, T032, T033, T034]

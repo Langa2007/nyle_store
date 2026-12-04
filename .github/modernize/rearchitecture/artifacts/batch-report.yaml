@@ -1,0 +1,148 @@
+batch_id: "B01"
+completed_tasks: ["T001", "T002", "T003", "T004", "T005"]
+blocked_tasks: []
+files_changed:
+  T001:
+    - file: "backend-go/go.mod"
+      change_type: "created"
+      description: "Created isolated Go module with PostgreSQL driver dependency."
+    - file: "backend-go/cmd/api/main.go"
+      change_type: "created"
+      description: "Added DB-checked HTTP startup and graceful shutdown."
+    - file: "README.md"
+      change_type: "modified"
+      description: "Documented Go parity-in-progress status and retained Express default."
+  T002:
+    - file: "backend-go/internal/config/config.go"
+      change_type: "created"
+      description: "Added environment configuration validation and dotenv loading."
+    - file: "backend-go/internal/config/config_test.go"
+      change_type: "created"
+      description: "Covered URL precedence, required DB URL, port validation, and malformed dotenv entries."
+  T003:
+    - file: "backend-go/internal/platform/database.go"
+      change_type: "created"
+      description: "Added bounded PostgreSQL connection pool with TLS-required default."
+    - file: "backend-go/internal/platform/server.go"
+      change_type: "created"
+      description: "Added root/API health routes, CORS, request logging, and explicit error responses."
+    - file: "backend-go/internal/platform/database_test.go"
+      change_type: "created"
+      description: "Verified PostgreSQL TLS-mode defaults and explicit URL configuration."
+    - file: "backend-go/internal/platform/server_test.go"
+      change_type: "created"
+      description: "Covered health responses, HTTP serving, CORS preflight, and denied origins."
+  T004:
+    - file: "backend-go/compose.test.yml"
+      change_type: "created"
+      description: "Added loopback-only PostgreSQL and Redis integration-test services."
+  T005:
+    - file: "backend-go/internal/config/config_test.go"
+      change_type: "created"
+      description: "Added configuration/startup validation tests."
+    - file: "backend-go/internal/platform/server_test.go"
+      change_type: "created"
+      description: "Added HTTP-level health and middleware tests."
+upstream_artifacts_consumed:
+  T001:
+    - artifact: ".github/modernize/rearchitecture/artifacts/spec.md"
+      used_for: "Go target, staged replacement, and Express fallback constraints."
+  T002:
+    - artifact: ".github/modernize/rearchitecture/artifacts/tech-stack.md"
+      used_for: "Existing environment variable names and default API port."
+  T003:
+    - artifact: ".github/modernize/rearchitecture/artifacts/spec.md"
+      used_for: "Health route response contracts and CORS compatibility requirements."
+    - artifact: ".github/modernize/rearchitecture/artifacts/data-model.md"
+      used_for: "PostgreSQL schema preservation constraint."
+evidence_mapping:
+  T001:
+    - upstream: "spec.md#REQ-012"
+      output: "README.md"
+      evidence: "Documents Express as current default and Go as partial."
+  T002:
+    - upstream: "tech-stack.md#Runtime Configuration"
+      output: "backend-go/internal/config/config.go"
+      evidence: "Configuration tests pass."
+  T003:
+    - upstream: "spec.md#REQ-001"
+      output: "backend-go/internal/platform/server.go"
+      evidence: "GET / and GET /api passed live HTTP probes."
+    - upstream: "spec.md#REQ-010"
+      output: "backend-go/internal/platform/server.go"
+      evidence: "Allowed CORS preflight returned 204; denied-origin test returned the existing error shape."
+  T004:
+    - upstream: "plan.md#Testing Strategy"
+      output: "backend-go/compose.test.yml"
+      evidence: "Compose config validated; PostgreSQL and Redis reported healthy during runtime probe."
+source_references:
+  T003:
+    source_files:
+      - file: "index.js"
+        methods_read: ["CORS configuration", "health routes", "startServer"]
+      - file: "db/connect.js"
+        methods_read: ["connectDB"]
+    notes: "Preserved health response text, allowed-origin policy, and DB-before-listen startup. Request logs omit query strings to avoid leaking token parameters."
+traceability:
+  - requirement: "REQ-001"
+    plan_item: "1.1"
+    task: "T003"
+    files: ["backend-go/internal/platform/server.go"]
+    source_files: ["index.js"]
+    status: "completed"
+  - requirement: "REQ-009"
+    plan_item: "1.1"
+    task: "T003"
+    files: ["backend-go/internal/platform/database.go"]
+    source_files: ["db/connect.js"]
+    status: "completed"
+  - requirement: "REQ-010"
+    plan_item: "1.1"
+    task: "T002"
+    files: ["backend-go/internal/config/config.go", "backend-go/internal/platform/server.go"]
+    source_files: ["index.js"]
+    status: "completed"
+  - requirement: "REQ-012"
+    plan_item: "1.1"
+    task: "T001"
+    files: ["README.md", "backend-go/cmd/api/main.go"]
+    source_files: ["index.js"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: "HIGH"
+    message: "Only root/API health routes are implemented in this batch; the remaining mounted API routes are pending later tasks."
+  - severity: "MEDIUM"
+    message: "The pre-existing root npm test command exits non-zero because it is a placeholder; Go tests pass independently."
+test_results:
+  T001:
+    command: "cd backend-go && go build -o /tmp/nyle-backend-go ./cmd/api"
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  T002:
+    command: "cd backend-go && go test -race ./internal/config"
+    passed: 4
+    failed: 0
+    skipped: 0
+    failures: []
+  T003:
+    command: "cd backend-go && go test -race ./internal/platform"
+    passed: 9
+    failed: 0
+    skipped: 0
+    failures: []
+  T004:
+    command: "docker compose -p nyle-store-go-test -f backend-go/compose.test.yml up -d"
+    passed: 2
+    failed: 0
+    skipped: 0
+    failures: []
+  T005:
+    command: "cd backend-go && go test -race ./..."
+    passed: 13
+    failed: 0
+    skipped: 0
+    failures: []

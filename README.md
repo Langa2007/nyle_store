@@ -48,13 +48,15 @@ If legal, audit, or certification language needs to be narrowed for external pub
 - `db/`: Database connection and initialization logic.
 - `services/`: Shared infrastructure and background service code.
 - `config/`: External service configuration.
+- `backend-go/`: Go backend parity migration in progress; not yet a replacement for Express.
 
 ## Core Stack
 
 - **Frontend**: Next.js, React, Tailwind CSS, Framer Motion
 - **Admin dashboard (new)**: Vue 3, Vite, Vue Router
 - **Admin dashboard (legacy comparison app)**: Next.js, React, TanStack React Query
-- **Backend**: Node.js, Express
+- **Backend (current default)**: Node.js, Express
+- **Backend migration**: Go implementation in `backend-go/` (partial; Express remains the supported runtime)
 - **Database**: PostgreSQL
 - **ORM / DB access**: Prisma in the frontend app, SQL/pg access in the backend
 - **Authentication**: NextAuth, credential auth, Google identity integration, JWT-based admin auth
@@ -74,6 +76,17 @@ npm run start
 ```
 
 The backend entrypoint is `index.js`. It serves the Express API and initializes the database schema on startup.
+
+### Go backend (parity development only)
+
+The Go service is being ported in verified batches and currently provides only the service foundation and health routes. Keep using the Express backend above until route parity and critical workflows are verified.
+
+```bash
+cd backend-go
+go run ./cmd/api
+```
+
+The Go service reads the existing root `.env` when run from `backend-go/`, defaults to port `5000`, and requires a PostgreSQL URL. It does not initialize or migrate the existing schema.
 
 ### 2. Storefront
 
