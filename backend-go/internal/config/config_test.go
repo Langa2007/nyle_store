@@ -99,18 +99,23 @@ func TestLoadFromLoadsAuthConfigurationAndVendorDurations(t *testing.T) {
 		"JWT_EXPIRES":                 "90m",
 		"RESEND_API_KEY":              "resend-key",
 		"RESEND_FROM_EMAIL":           "Store <auth@example.test>",
+		"ADMIN_EMAIL":                 "ops@example.test, admin@example.test",
 		"FRONTEND_URL":                "https://store.example",
+		"SELLER_FRONTEND_URL":         "https://seller.example.test",
 		"VERIF_DURATION_HOURS":        "48",
 		"MAGIC_LINK_DURATION_MINUTES": "30",
 		"LOGIN_OTP_DURATION_MINUTES":  "12",
 	}
+
 	cfg, err := LoadFrom(func(key string) string { return values[key] })
 	if err != nil {
 		t.Fatalf("LoadFrom() error = %v", err)
 	}
 	if cfg.JWTSecret != "access-secret" || cfg.JWTRefreshSecret != "refresh-secret" ||
 		cfg.JWTExpires != "90m" || cfg.ResendAPIKey != "resend-key" ||
-		cfg.ResendFromEmail != "Store <auth@example.test>" || cfg.FrontendURL != "https://store.example" {
+		cfg.ResendFromEmail != "Store <auth@example.test>" ||
+		cfg.AdminEmail != "ops@example.test, admin@example.test" || cfg.FrontendURL != "https://store.example" ||
+		cfg.SellerFrontendURL != "https://seller.example.test" {
 		t.Errorf("auth configuration values were not loaded")
 	}
 	if cfg.VendorVerificationTTL != 48*time.Hour ||
@@ -118,6 +123,27 @@ func TestLoadFromLoadsAuthConfigurationAndVendorDurations(t *testing.T) {
 		cfg.VendorLoginOTPTTL != 12*time.Minute {
 		t.Errorf("vendor TTLs = %s/%s/%s, want 48h/30m/12m",
 			cfg.VendorVerificationTTL, cfg.VendorMagicLinkTTL, cfg.VendorLoginOTPTTL)
+	}
+}
+
+func TestLoadFromLoadsMediaProviderCredentials(t *testing.T) {
+	values := map[string]string{
+		"DATABASE_URL_NEON":     "postgres://neon.example/db",
+		"CLOUDINARY_CLOUD_NAME": "nyle-test",
+		"CLOUDINARY_API_KEY":    "test-key",
+		"CLOUDINARY_API_SECRET": "test-secret",
+		"RESEND_API_KEY":        "test-resend-key",
+		"RESEND_FROM_EMAIL":     "Nyle Test <test@example.test>",
+	}
+	cfg, err := LoadFrom(func(key string) string { return values[key] })
+	if err != nil {
+		t.Fatalf("LoadFrom() error = %v", err)
+	}
+	if cfg.CloudinaryCloudName != "nyle-test" || cfg.CloudinaryAPIKey != "test-key" || cfg.CloudinaryAPISecret != "test-secret" {
+		t.Fatalf("Cloudinary configuration was not loaded")
+	}
+	if cfg.ResendAPIKey != "test-resend-key" || cfg.ResendFromEmail != "Nyle Test <test@example.test>" {
+		t.Fatalf("Resend configuration was not loaded")
 	}
 }
 

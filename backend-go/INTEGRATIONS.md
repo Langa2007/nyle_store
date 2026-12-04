@@ -1,0 +1,67 @@
+# Go backend integrations
+
+The Go API remains a partial migration; the existing Express server remains the
+default and fallback until the parity and cutover gates pass.
+
+## Media uploads
+
+Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
+`CLOUDINARY_API_SECRET` in the Go service environment. Do not commit these
+credentials. Upload requests accept JPEG (`.jpg`/`.jpeg`), PNG, and WebP files
+up to 10 MiB each; assets are stored in the `nyle-products` folder and the
+resulting HTTPS `secure_url` is used as the stored media URL. The adapter uses
+Cloudinary's server-side Upload API with HTTP Basic Authentication; incomplete
+configuration produces an explicit `503` instead of silently dropping a file.
+
+Multipart field mappings follow the mounted Express handlers:
+
+| Request group | File fields | Stored URL field |
+|---|---|---|
+| Vendor product create/update | `main_image`, repeated `gallery_images` | `image_url`, `gallery_images` |
+| Admin product create | `main_image`, repeated `gallery_images` | `image_url`, `gallery_images` |
+| Admin product update | `image` | `image_url` |
+| Admin category and hero slide create/update | `image` | `image_url` |
+| Admin vendor create/select | `company_logo` | `company_logo` |
+
+Existing URL-valued image fields remain accepted, and uploaded gallery URLs are
+appended to existing gallery values.
+
+## Email delivery
+
+Configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL` for the provider and
+`REDIS_URL` for background delivery. The Go bootstrap constructs a shared
+Resend sender and a BullMQ-compatible Redis queue named `emailQueue`. Auth,
+password-reset, vendor-lead, partner, public-content, and admin product
+notifications enqueue their email payloads; the worker delivers them through
+Resend. Queue acceptance errors are returned to the calling workflow, while
+provider errors are retried up to three attempts with exponential backoff.
+Successfully delivered job payloads are removed; failed jobs are retained for
+up to 15 minutes for operational retry/inspection. When `RESEND_API_KEY` is
+absent, application email calls keep the provider's explicit configuration
+error instead of enqueueing jobs the worker cannot deliver.
+
+The official BullMQ Go SDK uses the same Redis queue keys and job layout as
+BullMQ, so existing Node BullMQ producers/workers using the default `bull`
+prefix can share `emailQueue`. The Go worker accepts the legacy `to`, `subject`,
+and `html` job fields and applies the configured sender address when `from` is
+absent. Protect Redis with network access controls and TLS where applicable:
+pending email jobs necessarily contain message content and may contain
+time-limited links or codes.
+
+The operational dashboard is served at `/admin/queues` and supports queue
+status inspection, pause/resume, retrying failed jobs, and removing non-active
+jobs. It requires the same administrator token cookie or bearer token as the
+other Go admin routes; the original Express Bull Board mount does not add
+authentication, so this is a deliberate security-boundary difference to
+reconcile in the Express-versus-Go contract gate. The dashboard does not expose
+job bodies or recipient addresses.
+
+## Verification
+
+Integration tests use local HTTP servers and injected upload/email doubles; they
+do not contact Cloudinary or Resend and require no provider credentials.
+
+Cloudinary references:
+
+- [Authentication signatures and server-side upload authentication](https://cloudinary.com/documentation/authentication_signatures)
+- [Upload API reference](https://cloudinary.com/documentation/image_upload_api_reference)

@@ -1,0 +1,117 @@
+batch_id: "T025"
+completed_tasks: ["T025"]
+blocked_tasks: []
+files_changed:
+  T025:
+    - file: "backend-go/internal/publiccontent/support.go"
+      change_type: "created"
+      description: "Implements FAQ, support, mounted report aliases, and review handlers with existing database, response, authorization, and email behavior."
+    - file: "backend-go/internal/publiccontent/support_test.go"
+      change_type: "created"
+      description: "Tests all 14 mounted route patterns and representative public/admin SQL and response contracts."
+    - file: "backend-go/internal/publiccontent/publiccontent.go"
+      change_type: "modified"
+      description: "Registers T025 handlers alongside T026 public-content routes and accepts T025 route limiter policies."
+    - file: "backend-go/cmd/api/main.go"
+      change_type: "modified"
+      description: "Wires search/contact/report/admin limiters and configured admin-email fallback into public content."
+    - file: "backend-go/internal/config/config.go"
+      change_type: "modified"
+      description: "Loads the non-secret ADMIN_EMAIL setting used for review notifications."
+    - file: "backend-go/internal/config/config_test.go"
+      change_type: "modified"
+      description: "Verifies ADMIN_EMAIL configuration loading."
+upstream_artifacts_consumed:
+  T025:
+    - artifact: ".github/modernize/rearchitecture/artifacts/plan.md#T025"
+      used_for: "Task scope and mounted route sources."
+    - artifact: ".github/modernize/rearchitecture/artifacts/spec.md"
+      used_for: "REQ-002, REQ-006, REQ-007, REQ-008, and REQ-011 contract and compatibility requirements."
+    - artifact: ".github/modernize/rearchitecture/artifacts/data-model.md"
+      used_for: "Persistence entities and non-destructive schema constraint."
+    - artifact: "backend-go/internal/auth/middleware.go#VerifyAdmin"
+      used_for: "Existing admin authentication and authorization on protected routes."
+evidence_mapping:
+  T025:
+    - upstream: "plan.md#T025 + mounted routes/faqRoutes.js, supportRoutes.js, reportRoutes.js, reviewsRoutes.js"
+      output: "backend-go/internal/publiccontent/support.go#registerSupportRoutes"
+      evidence: "All 14 method/path pairs match the mounted Express surface; httptest registration and response tests pass."
+    - upstream: "spec.md#REQ-002/#REQ-007 + support/review controllers"
+      output: "backend-go/internal/publiccontent/support.go"
+      evidence: "SQL-mock contract tests cover FAQ list/create/delete, support issue submission/list/resolution, review submission/stats/rating status/list/moderation."
+    - upstream: "reportRoutes.js"
+      output: "backend-go/internal/publiccontent/support.go#createSupportMessage/listSupportMessages/updateSupportStatus"
+      evidence: "Go preserves the mounted aliases to support issue handlers; unused reportController.js helpers are not exposed."
+    - upstream: "spec.md#REQ-008 + services/emailService.js"
+      output: "support.go notification sender calls + config.Config.AdminEmail"
+      evidence: "Fake sender checks support notifications and review DB/configured admin recipients; actual provider is injected."
+    - upstream: "data-model.md#Persistence"
+      output: "T025 query implementation"
+      evidence: "No destructive schema migration or DDL added."
+source_references:
+  T025:
+    source_files:
+      - file: "routes/faqRoutes.js"
+        methods_read: ["GET /", "POST /", "DELETE /:id"]
+      - file: "controllers/faqController.js"
+        methods_read: ["listFaqs", "createFaq", "deleteFaq"]
+      - file: "routes/supportRoutes.js"
+        methods_read: ["POST /contact", "GET /messages", "PATCH /messages/:id/status"]
+      - file: "controllers/supportController.js"
+        methods_read: ["createSupportMessage", "listSupportMessages", "updateSupportStatus"]
+      - file: "routes/reportRoutes.js"
+        methods_read: ["POST /", "GET /", "PUT /:id/resolve"]
+      - file: "routes/reviewsRoutes.js"
+        methods_read: ["POST /", "GET /stats", "GET /rating-status", "GET /admin/list", "PATCH /admin/:id/status"]
+      - file: "controllers/reviewsController.js"
+        methods_read: ["submitReview", "listReviews", "updateReviewStatus", "getReviewStats", "getReviewerRatingStatus"]
+    notes: "The mounted report routes alias supportController functions; reportController.js exports additional functions not imported by the active router."
+traceability:
+  - requirement: "REQ-002"
+    plan_item: "6.1"
+    task: "T025"
+    files: ["backend-go/internal/publiccontent/support.go", "backend-go/internal/publiccontent/support_test.go"]
+    status: "completed"
+  - requirement: "REQ-006"
+    plan_item: "6.1"
+    task: "T025"
+    files: ["backend-go/internal/publiccontent/support.go"]
+    status: "completed"
+  - requirement: "REQ-007"
+    plan_item: "6.1"
+    task: "T025"
+    files: ["backend-go/internal/publiccontent/support.go"]
+    status: "completed"
+  - requirement: "REQ-008"
+    plan_item: "6.1"
+    task: "T025"
+    files: ["backend-go/internal/publiccontent/support.go", "backend-go/internal/config/config.go"]
+    status: "completed"
+  - requirement: "REQ-011"
+    plan_item: "6.1"
+    task: "T025"
+    files: ["backend-go/internal/publiccontent/support_test.go"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: "MEDIUM"
+    message: "T031's 144-route manifest and T032-T033.1 full parity/runtime workflow gates remain pending; repository-wide missing route pairs are not yet enumerated."
+  - severity: "INFO"
+    message: "T025 SQL behavior is verified through httptest and SQL mocks. Full local PostgreSQL integration tests exercise auth; production-configured app startup was not attempted to avoid reading .env."
+test_results:
+  T025:
+    command: "cd backend-go && NYLE_TEST_DATABASE_URL='postgres://nyle_test@127.0.0.1:55432/nyle_test?sslmode=disable' go test -race -count=1 ./..."
+    passed: 68
+    failed: 0
+    skipped: 0
+    failures: []
+    additional_checks:
+      - command: "cd backend-go && go test -race -count=1 ./internal/publiccontent ./internal/config"
+        passed: 29
+        failed: 0
+        skipped: 0
+      - command: "cd backend-go && go build ./..."
+        passed: true
+      - command: "cd backend-go && go vet ./..."
+        passed: true

@@ -1,0 +1,620 @@
+task_id: T031
+source: index.js runtime-mounted Express routers
+normalization:
+  express_parameters: ":name"
+  go_parameters: "{name}"
+  trailing_slash: root slash variants normalize to one method/path pair
+counts:
+  mounted_declarations: 144
+  unique_method_path_pairs: 143
+  duplicate_declarations: 1
+  go_registered_unique_pairs: 143
+  uncovered_unique_pairs: 0
+duplicate_pairs:
+  - method: GET
+    path: /api/admin/vendors
+    sources:
+      - routes/adminVendors.js
+      - routes/adminRoutes.js
+    note: One Go registration covers this identical method/path pair.
+catalog_recheck:
+  task_id: T031.1
+  status: confirmed
+  timing: after T031.4 remediation
+  mounted_pairs:
+    - method: GET
+      path: /api/products/search
+      go_status: registered
+    - method: GET
+      path: /api/products/categories
+      go_status: registered
+    - method: GET
+      path: /api/products
+      go_status: registered
+    - method: GET
+      path: /api/products/:id
+      go_status: registered
+  verification:
+    test_command: "cd backend-go && go test -json -race -count=1 ./internal/commerce -run 'TestCatalogRoutesPreserveMountedReadContracts|TestCatalogListAndCategoryRootSlashRoutesAreMounted|TestCatalogSearchAndListUseSearchLimiter|TestCatalogSearchDatabaseFailureKeepsExpressErrorShape'"
+    passed: 4
+    failed: 0
+    skipped: 0
+    composed_registrar: "commerce.Service is passed to platform.NewHandler by cmd/api/main.go"
+  limitation: "This targeted catalog recheck does not replace T031's independent all-route assertion or T032-T033.1 parity/runtime gates."
+routes:
+  - source: routes/users.js
+    method: POST
+    path: /api/users/register
+    status: registered
+  - source: routes/users.js
+    method: POST
+    path: /api/users/login
+    status: registered
+  - source: routes/auth.js
+    method: POST
+    path: /api/auth/register
+    status: registered
+  - source: routes/auth.js
+    method: POST
+    path: /api/auth/login
+    status: registered
+  - source: routes/products.js
+    method: GET
+    path: /api/products/search
+    status: registered
+  - source: routes/products.js
+    method: GET
+    path: /api/products/categories
+    status: registered
+  - source: routes/products.js
+    method: GET
+    path: /api/products
+    status: registered
+  - source: routes/products.js
+    method: GET
+    path: /api/products/:id
+    status: registered
+  - source: routes/orders.js
+    method: POST
+    path: /api/orders
+    status: registered
+  - source: routes/orders.js
+    method: GET
+    path: /api/orders
+    status: registered
+  - source: routes/orders.js
+    method: GET
+    path: /api/orders/details
+    status: registered
+  - source: routes/orders.js
+    method: GET
+    path: /api/orders/user/:id
+    status: registered
+  - source: routes/orders.js
+    method: PUT
+    path: /api/orders/:id/status
+    status: registered
+  - source: routes/vendorAuth.js
+    method: POST
+    path: /api/vendor/auth/signup
+    status: registered
+  - source: routes/vendorAuth.js
+    method: POST
+    path: /api/vendor/auth/login
+    status: registered
+  - source: routes/vendorAuth.js
+    method: POST
+    path: /api/vendor/auth/login/verify-otp
+    status: registered
+  - source: routes/vendorAuth.js
+    method: POST
+    path: /api/vendor/auth/login/resend-otp
+    status: registered
+  - source: routes/vendorAuth.js
+    method: POST
+    path: /api/vendor/auth/verify-token
+    status: registered
+  - source: routes/vendorAuth.js
+    method: POST
+    path: /api/vendor/auth/magic-login
+    status: registered
+  - source: routes/vendorAuth.js
+    method: POST
+    path: /api/vendor/auth/resend-code
+    status: registered
+  - source: routes/vendorAuth.js
+    method: POST
+    path: /api/vendor/auth/logout
+    status: registered
+  - source: routes/vendorAuth.js
+    method: GET
+    path: /api/vendor/auth/verify-session
+    status: registered
+  - source: routes/vendorAuth.js
+    method: GET
+    path: /api/vendor/auth/notification-summary
+    status: registered
+  - source: routes/vendorAuth.js
+    method: POST
+    path: /api/vendor/auth/forgot-password
+    status: registered
+  - source: routes/vendorAuth.js
+    method: POST
+    path: /api/vendor/auth/verify-reset-code
+    status: registered
+  - source: routes/vendorAuth.js
+    method: POST
+    path: /api/vendor/auth/reset-password
+    status: registered
+  - source: routes/vendorAuth.js
+    method: POST
+    path: /api/vendor/auth/resend-reset-code
+    status: registered
+  - source: routes/passwordResetRoutes.js
+    method: POST
+    path: /api/password-reset/vendor/auth/forgot-password
+    status: registered
+  - source: routes/passwordResetRoutes.js
+    method: POST
+    path: /api/password-reset/vendor/auth/verify-reset-code
+    status: registered
+  - source: routes/passwordResetRoutes.js
+    method: POST
+    path: /api/password-reset/vendor/auth/reset-password
+    status: registered
+  - source: routes/passwordResetRoutes.js
+    method: POST
+    path: /api/password-reset/vendor/auth/resend-reset-code
+    status: registered
+  - source: routes/passwordResetRoutes.js
+    method: POST
+    path: /api/password-reset/auth/forgot-password
+    status: registered
+  - source: routes/passwordResetRoutes.js
+    method: POST
+    path: /api/password-reset/auth/verify-reset-code
+    status: registered
+  - source: routes/passwordResetRoutes.js
+    method: POST
+    path: /api/password-reset/auth/reset-password
+    status: registered
+  - source: routes/passwordResetRoutes.js
+    method: POST
+    path: /api/password-reset/auth/resend-reset-code
+    status: registered
+  - source: routes/vendorRoutes.js
+    method: GET
+    path: /api/vendors/pending
+    status: registered
+  - source: routes/vendorRoutes.js
+    method: PUT
+    path: /api/vendors/:id/approve
+    status: registered
+  - source: routes/vendorRoutes.js
+    method: PUT
+    path: /api/vendors/:id/reject
+    status: registered
+  - source: routes/vendorProducts.js
+    method: POST
+    path: /api/vendor/products
+    status: registered
+  - source: routes/vendorProducts.js
+    method: GET
+    path: /api/vendor/products
+    status: registered
+  - source: routes/vendorProducts.js
+    method: PUT
+    path: /api/vendor/products/:id
+    status: registered
+  - source: routes/vendorProducts.js
+    method: DELETE
+    path: /api/vendor/products/:id
+    status: registered
+  - source: routes/vendorProducts.js
+    method: GET
+    path: /api/vendor/products/stats
+    status: registered
+  - source: routes/vendorProducts.js
+    method: POST
+    path: /api/vendor/products/:id/submit
+    status: registered
+  - source: routes/vendorProducts.js
+    method: GET
+    path: /api/vendor/products/drafts
+    status: registered
+  - source: routes/vendorProducts.js
+    method: GET
+    path: /api/vendor/products/pending
+    status: registered
+  - source: routes/adminAuthRoutes.js
+    method: POST
+    path: /api/admin/auth/login
+    status: registered
+  - source: routes/adminAuthRoutes.js
+    method: POST
+    path: /api/admin/auth/refresh
+    status: registered
+  - source: routes/adminAuthRoutes.js
+    method: POST
+    path: /api/admin/auth/refresh-token
+    status: registered
+  - source: routes/adminAuthRoutes.js
+    method: POST
+    path: /api/admin/auth/logout
+    status: registered
+  - source: routes/adminAuthRoutes.js
+    method: GET
+    path: /api/admin/auth/verify-token
+    status: registered
+  - source: routes/adminVendors.js
+    method: GET
+    path: /api/admin/vendors
+    status: registered
+  - source: routes/adminVendors.js
+    method: GET
+    path: /api/admin/vendors/pending
+    status: registered
+  - source: routes/adminVendors.js
+    method: PATCH
+    path: /api/admin/vendors/:id/approve
+    status: registered
+  - source: routes/adminVendors.js
+    method: PATCH
+    path: /api/admin/vendors/:id/reject
+    status: registered
+  - source: routes/adminVendors.js
+    method: DELETE
+    path: /api/admin/vendors/:id
+    status: registered
+  - source: routes/adminVendors.js
+    method: GET
+    path: /api/admin/vendors/products/pending
+    status: registered
+  - source: routes/adminVendors.js
+    method: POST
+    path: /api/admin/vendors/products/:id/approve
+    status: registered
+  - source: routes/adminVendors.js
+    method: POST
+    path: /api/admin/vendors/products/:id/reject
+    status: registered
+  - source: routes/adminVendors.js
+    method: POST
+    path: /api/admin/vendors/products/bulk-approve
+    status: registered
+  - source: routes/adminNotifications.js
+    method: GET
+    path: /api/admin/notifications/summary
+    status: registered
+  - source: routes/adminRoutes.js
+    method: POST
+    path: /api/admin/products
+    status: registered
+  - source: routes/adminRoutes.js
+    method: GET
+    path: /api/admin/products
+    status: registered
+  - source: routes/adminRoutes.js
+    method: PUT
+    path: /api/admin/products/:id
+    status: registered
+  - source: routes/adminRoutes.js
+    method: PUT
+    path: /api/admin/products/:id/stock
+    status: registered
+  - source: routes/adminRoutes.js
+    method: PUT
+    path: /api/admin/products/:id/toggle-hot-deal
+    status: registered
+  - source: routes/adminRoutes.js
+    method: DELETE
+    path: /api/admin/products/:id
+    status: registered
+  - source: routes/adminRoutes.js
+    method: GET
+    path: /api/admin/products/pending
+    status: registered
+  - source: routes/adminRoutes.js
+    method: PUT
+    path: /api/admin/products/:id/approve
+    status: registered
+  - source: routes/adminRoutes.js
+    method: PUT
+    path: /api/admin/products/:id/reject
+    status: registered
+  - source: routes/adminRoutes.js
+    method: PUT
+    path: /api/admin/products/:id/approve-deal
+    status: registered
+  - source: routes/adminRoutes.js
+    method: PUT
+    path: /api/admin/products/:id/reject-deal
+    status: registered
+  - source: routes/adminRoutes.js
+    method: POST
+    path: /api/admin/vendors/create-or-select
+    status: registered
+  - source: routes/adminRoutes.js
+    method: GET
+    path: /api/admin/vendors/active-list
+    status: registered
+  - source: routes/adminRoutes.js
+    method: GET
+    path: /api/admin/vendors/details/:id
+    status: registered
+  - source: routes/adminRoutes.js
+    method: GET
+    path: /api/admin/vendors/:vendor_id/products
+    status: registered
+  - source: routes/adminRoutes.js
+    method: GET
+    path: /api/admin/users/summary
+    status: registered
+  - source: routes/adminRoutes.js
+    method: GET
+    path: /api/admin/users/search
+    status: registered
+  - source: routes/adminRoutes.js
+    method: GET
+    path: /api/admin/users
+    status: registered
+  - source: routes/adminRoutes.js
+    method: DELETE
+    path: /api/admin/users/:id
+    status: registered
+  - source: routes/adminRoutes.js
+    method: PUT
+    path: /api/admin/users/:id/promote
+    status: registered
+  - source: routes/adminRoutes.js
+    method: GET
+    path: /api/admin/vendors
+    status: registered
+  - source: routes/adminRoutes.js
+    method: PUT
+    path: /api/admin/vendors/:id/approve
+    status: registered
+  - source: routes/adminRoutes.js
+    method: PUT
+    path: /api/admin/vendors/:id/reject
+    status: registered
+  - source: routes/adminRoutes.js
+    method: POST
+    path: /api/admin/categories
+    status: registered
+  - source: routes/adminRoutes.js
+    method: GET
+    path: /api/admin/categories
+    status: registered
+  - source: routes/adminRoutes.js
+    method: PUT
+    path: /api/admin/categories/:id
+    status: registered
+  - source: routes/adminRoutes.js
+    method: DELETE
+    path: /api/admin/categories/:id
+    status: registered
+  - source: routes/adminRoutes.js
+    method: GET
+    path: /api/admin/orders
+    status: registered
+  - source: routes/adminRoutes.js
+    method: PUT
+    path: /api/admin/orders/:id/status
+    status: registered
+  - source: routes/adminRoutes.js
+    method: POST
+    path: /api/admin/hero-slides
+    status: registered
+  - source: routes/adminRoutes.js
+    method: GET
+    path: /api/admin/hero-slides
+    status: registered
+  - source: routes/adminRoutes.js
+    method: PUT
+    path: /api/admin/hero-slides/:id
+    status: registered
+  - source: routes/adminRoutes.js
+    method: DELETE
+    path: /api/admin/hero-slides/:id
+    status: registered
+  - source: routes/customerOrders.js
+    method: POST
+    path: /api/customer/orders
+    status: registered
+  - source: routes/customerOrders.js
+    method: GET
+    path: /api/customer/orders
+    status: registered
+  - source: routes/customerOrders.js
+    method: GET
+    path: /api/customer/orders/:id
+    status: registered
+  - source: routes/user.js
+    method: GET
+    path: /api/user/:id
+    status: registered
+  - source: routes/user.js
+    method: POST
+    path: /api/user/register
+    status: registered
+  - source: routes/user.js
+    method: POST
+    path: /api/user/cookie-preferences
+    status: registered
+  - source: routes/cart.js
+    method: GET
+    path: /api/cart
+    status: registered
+  - source: routes/cart.js
+    method: POST
+    path: /api/cart/items
+    status: registered
+  - source: routes/cart.js
+    method: PUT
+    path: /api/cart/items/:id
+    status: registered
+  - source: routes/cart.js
+    method: DELETE
+    path: /api/cart/items/:id
+    status: registered
+  - source: routes/cart.js
+    method: POST
+    path: /api/cart/sync
+    status: registered
+  - source: routes/UserResetPasswordRoutes.js
+    method: POST
+    path: /api/user/password-reset/auth/forgot-password
+    status: registered
+  - source: routes/UserResetPasswordRoutes.js
+    method: POST
+    path: /api/user/password-reset/auth/reset-password
+    status: registered
+  - source: routes/newsletterRoutes.js
+    method: POST
+    path: /api/newsletter/subscribe
+    status: registered
+  - source: routes/newsletterRoutes.js
+    method: GET
+    path: /api/newsletter/subscribers
+    status: registered
+  - source: routes/newsletterRoutes.js
+    method: POST
+    path: /api/newsletter/send
+    status: registered
+  - source: routes/supportRoutes.js
+    method: POST
+    path: /api/support/contact
+    status: registered
+  - source: routes/supportRoutes.js
+    method: GET
+    path: /api/support/messages
+    status: registered
+  - source: routes/supportRoutes.js
+    method: PATCH
+    path: /api/support/messages/:id/status
+    status: registered
+  - source: routes/faqRoutes.js
+    method: GET
+    path: /api/faqs
+    status: registered
+  - source: routes/faqRoutes.js
+    method: POST
+    path: /api/faqs
+    status: registered
+  - source: routes/faqRoutes.js
+    method: DELETE
+    path: /api/faqs/:id
+    status: registered
+  - source: routes/reportRoutes.js
+    method: POST
+    path: /api/reports
+    status: registered
+  - source: routes/reportRoutes.js
+    method: GET
+    path: /api/reports
+    status: registered
+  - source: routes/reportRoutes.js
+    method: PUT
+    path: /api/reports/:id/resolve
+    status: registered
+  - source: routes/reviewsRoutes.js
+    method: POST
+    path: /api/reviews
+    status: registered
+  - source: routes/reviewsRoutes.js
+    method: GET
+    path: /api/reviews/stats
+    status: registered
+  - source: routes/reviewsRoutes.js
+    method: GET
+    path: /api/reviews/rating-status
+    status: registered
+  - source: routes/reviewsRoutes.js
+    method: GET
+    path: /api/reviews/admin/list
+    status: registered
+  - source: routes/reviewsRoutes.js
+    method: PATCH
+    path: /api/reviews/admin/:id/status
+    status: registered
+  - source: routes/locationRoutes.js
+    method: POST
+    path: /api/location
+    status: registered
+  - source: routes/locationRoutes.js
+    method: GET
+    path: /api/location
+    status: registered
+  - source: routes/locationRoutes.js
+    method: DELETE
+    path: /api/location/:id
+    status: registered
+  - source: routes/vendorLeadRoutes.js
+    method: POST
+    path: /api/vendor-leads/submit
+    status: registered
+  - source: routes/vendorLeadRoutes.js
+    method: GET
+    path: /api/vendor-leads
+    status: registered
+  - source: routes/vendorLeadRoutes.js
+    method: PATCH
+    path: /api/vendor-leads/:id
+    status: registered
+  - source: routes/vendorLeadRoutes.js
+    method: POST
+    path: /api/vendor-leads/:id/send-link
+    status: registered
+  - source: routes/partnerRoutes.js
+    method: POST
+    path: /api/partners/apply
+    status: registered
+  - source: routes/partnerRoutes.js
+    method: GET
+    path: /api/partners/applications
+    status: registered
+  - source: routes/partnerRoutes.js
+    method: PUT
+    path: /api/partners/applications/:id/contacted
+    status: registered
+  - source: routes/partnerRoutes.js
+    method: PUT
+    path: /api/partners/applications/:id/status
+    status: registered
+  - source: routes/heroRoutes.js
+    method: GET
+    path: /api/hero/active
+    status: registered
+  - source: routes/wishlist.js
+    method: GET
+    path: /api/wishlist
+    status: registered
+  - source: routes/wishlist.js
+    method: POST
+    path: /api/wishlist/toggle
+    status: registered
+  - source: routes/wishlist.js
+    method: POST
+    path: /api/wishlist/sync
+    status: registered
+  - source: routes/wishlist.js
+    method: DELETE
+    path: /api/wishlist/items/:productId
+    status: registered
+  - source: routes/recentlyViewed.js
+    method: GET
+    path: /api/recently-viewed
+    status: registered
+  - source: routes/recentlyViewed.js
+    method: POST
+    path: /api/recently-viewed
+    status: registered
+  - source: routes/recentlyViewed.js
+    method: POST
+    path: /api/recently-viewed/sync
+    status: registered
+  - source: routes/recentlyViewed.js
+    method: DELETE
+    path: /api/recently-viewed
+    status: registered

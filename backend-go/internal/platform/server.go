@@ -6,13 +6,16 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/langa2007/nyle_store/backend-go/internal/auth"
 	"github.com/langa2007/nyle_store/backend-go/internal/config"
 )
 
-func NewHandler(cfg config.Config, authServices ...*auth.Service) http.Handler {
+type RouteRegistrar interface {
+	RegisterRoutes(*http.ServeMux)
+}
+
+func NewHandler(cfg config.Config, services ...RouteRegistrar) http.Handler {
 	mux := http.NewServeMux()
-	for _, service := range authServices {
+	for _, service := range services {
 		if service != nil {
 			service.RegisterRoutes(mux)
 		}

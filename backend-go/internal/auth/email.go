@@ -11,8 +11,9 @@ import (
 )
 
 type ResendSender struct {
-	APIKey string
-	Client *http.Client
+	APIKey   string
+	Client   *http.Client
+	Endpoint string
 }
 
 func (sender ResendSender) Send(ctx context.Context, email Email) error {
@@ -40,7 +41,11 @@ func (sender ResendSender) Send(ctx context.Context, email Email) error {
 	if err != nil {
 		return fmt.Errorf("encode email request: %w", err)
 	}
-	request, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.resend.com/emails", bytes.NewReader(body))
+	endpoint := strings.TrimSpace(sender.Endpoint)
+	if endpoint == "" {
+		endpoint = "https://api.resend.com/emails"
+	}
+	request, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
 	if err != nil {
 		return fmt.Errorf("create email request: %w", err)
 	}

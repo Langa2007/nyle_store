@@ -1,0 +1,165 @@
+batch_id: "T013"
+completed_tasks: ["T013"]
+blocked_tasks: []
+files_changed:
+  T013:
+    - file: "backend-go/internal/commerce/saved_items.go"
+      change_type: "created"
+      description: "Implements and registers all wishlist and recently-viewed user/session routes."
+    - file: "backend-go/internal/commerce/saved_items_test.go"
+      change_type: "created"
+      description: "Exercises all eight mounted routes over HTTP with SQL contract assertions."
+    - file: "backend-go/internal/platform/server.go"
+      change_type: "modified"
+      description: "Accepts generic route registrar services in the HTTP server constructor."
+    - file: "backend-go/cmd/api/main.go"
+      change_type: "modified"
+      description: "Constructs and registers the customer saved-items service."
+upstream_artifacts_consumed:
+  T013:
+    - artifact: ".github/modernize/rearchitecture/artifacts/T013.1-backend.md"
+      used_for: "Confirmed the earlier shared-bootstrap compile failure was resolved in the current worktree."
+    - artifact: ".github/modernize/rearchitecture/artifacts/T014.1-backend.md"
+      used_for: "Confirmed the integrated package context and recent Go verification history."
+    - artifact: ".github/modernize/rearchitecture/artifacts/plan.md#T013"
+      used_for: "Task scope and source file mapping."
+    - artifact: ".github/modernize/rearchitecture/artifacts/spec.md#REQ-004"
+      used_for: "Saved-item behavior and ownership requirements."
+    - artifact: ".github/modernize/rearchitecture/artifacts/spec.md#REQ-002"
+      used_for: "Observable API contract compatibility."
+    - artifact: ".github/modernize/rearchitecture/artifacts/data-model.md#Important Persistence Semantics"
+      used_for: "User/session owner constraints and schema preservation."
+    - artifact: ".github/modernize/rearchitecture/artifacts/checkpoints/tasks-to-impl.yaml#T006"
+      used_for: "Confirmed identity prerequisite and preserved completed auth implementation."
+evidence_mapping:
+  T013:
+    - upstream: "plan.md#T013"
+      output: "backend-go/internal/commerce/saved_items.go"
+      evidence: "All eight route method/path pairs are registered and tested over httptest.Server."
+    - upstream: "spec.md#REQ-004"
+      output: "backend-go/internal/commerce/saved_items_test.go"
+      evidence: "User/session CRUD, guest sync, counts, product filtering, retention, validation, and sync failure behavior pass."
+    - upstream: "data-model.md#Important Persistence Semantics"
+      output: "backend-go/internal/commerce/saved_items.go"
+      evidence: "No schema changes; user IDs resolve through users.id for writes and preserve owner constraints."
+    - upstream: "spec.md#REQ-002"
+      output: "backend-go/internal/commerce/saved_items_test.go"
+      evidence: "HTTP response status and JSON contract assertions pass."
+    - upstream: "T013.1-backend.md#Test Results"
+      output: "backend-go/cmd/api/main.go and current full Go verification"
+      evidence: "The current shared bootstrap compiles and the full test/build/vet commands pass."
+    - upstream: "T014.1-backend.md#Test Results"
+      output: "batch-report-T013.yaml#test_results.full_repository"
+      evidence: "Current full-module verification is recorded; 10 DB-backed tests skip without NYLE_TEST_DATABASE_URL."
+source_references:
+  T013:
+    source_files:
+      - file: "routes/wishlist.js"
+        methods_read: ["GET /", "POST /toggle", "POST /sync", "DELETE /items/:productId"]
+        branches_preserved: 0
+      - file: "controllers/wishlistController.js"
+        methods_read: ["getWishlist", "toggleWishlistItem", "removeWishlistItem", "syncWishlist"]
+        branches_preserved: 20
+      - file: "routes/recentlyViewed.js"
+        methods_read: ["GET /", "POST /", "POST /sync", "DELETE /"]
+        branches_preserved: 0
+      - file: "controllers/recentlyViewedController.js"
+        methods_read: ["getRecentlyViewed", "trackRecentlyViewed", "clearRecentlyViewed", "syncRecentlyViewed"]
+        branches_preserved: 17
+    notes: "Preserved user-over-session ownership, approved product reads, merge/clear behavior, and 24-item recently-viewed cap."
+traceability:
+  - requirement: "REQ-002"
+    plan_item: "3.1"
+    task: "T013"
+    files: ["backend-go/internal/commerce/saved_items.go", "backend-go/internal/commerce/saved_items_test.go"]
+    source_files: ["routes/wishlist.js", "controllers/wishlistController.js", "routes/recentlyViewed.js", "controllers/recentlyViewedController.js"]
+    status: "completed"
+  - requirement: "REQ-004"
+    plan_item: "3.1"
+    task: "T013"
+    files: ["backend-go/internal/commerce/saved_items.go", "backend-go/internal/commerce/saved_items_test.go"]
+    source_files: ["controllers/wishlistController.js", "controllers/recentlyViewedController.js"]
+    status: "completed"
+  - requirement: "REQ-011"
+    plan_item: "3.1"
+    task: "T013"
+    files: ["backend-go/internal/commerce/saved_items_test.go"]
+    source_files: ["routes/wishlist.js", "routes/recentlyViewed.js"]
+    status: "completed"
+required_endpoints:
+  - method: GET
+    path: /api/wishlist
+    source: "routes/wishlist.js"
+    status: "implemented"
+  - method: POST
+    path: /api/wishlist/toggle
+    source: "routes/wishlist.js"
+    status: "implemented"
+  - method: POST
+    path: /api/wishlist/sync
+    source: "routes/wishlist.js"
+    status: "implemented"
+  - method: DELETE
+    path: "/api/wishlist/items/{productId}"
+    source: "routes/wishlist.js"
+    status: "implemented"
+  - method: GET
+    path: /api/recently-viewed
+    source: "routes/recentlyViewed.js"
+    status: "implemented"
+  - method: POST
+    path: /api/recently-viewed
+    source: "routes/recentlyViewed.js"
+    status: "implemented"
+  - method: POST
+    path: /api/recently-viewed/sync
+    source: "routes/recentlyViewed.js"
+    status: "implemented"
+  - method: DELETE
+    path: /api/recently-viewed
+    source: "routes/recentlyViewed.js"
+    status: "implemented"
+protocol_violation: false
+errors: []
+warnings:
+  - "The 144-route parity manifest is pending T031; only the eight T013 endpoints are verified by this batch."
+  - "Ten database-backed tests were skipped because NYLE_TEST_DATABASE_URL was unset; no .env or secret was read."
+test_results:
+  T013:
+    command: "cd backend-go && go test -race -count=1 -run 'TestWishlistRoutesAreMountedAndPreserveUserSessionContracts|TestRecentlyViewedRoutesAreMountedAndPreserveUserSessionContracts|TestSavedItemRoutesValidateActorAndProductIDs' ./internal/commerce"
+    passed: 15
+    failed: 0
+    skipped: 0
+    failures: []
+  focused_packages:
+    command: "cd backend-go && go test -race -count=1 ./internal/commerce ./internal/platform"
+    passed: 2
+    failed: 0
+    skipped: 0
+    failures: []
+  focused_vet:
+    command: "cd backend-go && go vet ./internal/commerce ./internal/platform"
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  focused_build:
+    command: "cd backend-go && go build ./internal/commerce ./internal/platform"
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  full_repository:
+    tests:
+      command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -race -count=1 ./..."
+      passed_packages: 10
+      failed: 0
+      skipped: 10
+      no_test_packages: 2
+    build:
+      command: "cd backend-go && go build ./..."
+      passed: true
+    vet:
+      command: "cd backend-go && go vet ./..."
+      passed: true
+    failures: []

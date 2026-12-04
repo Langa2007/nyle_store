@@ -1,0 +1,105 @@
+batch_id: "T012"
+completed_tasks: ["T012"]
+blocked_tasks: []
+files_changed:
+  T012:
+    - file: "backend-go/internal/commerce/cart.go"
+      change_type: "created"
+      description: "Implements cart resolution, reads, add/increment, update/delete, replacement sync, and response mapping."
+    - file: "backend-go/internal/commerce/cart_test.go"
+      change_type: "created"
+      description: "Covers all five mounted cart method/path pairs through the composed handler with SQL expectations, validation, user/session fallback, and mutation limiting."
+    - file: "backend-go/internal/commerce/cart_integration_test.go"
+      change_type: "created"
+      description: "Exercises a full isolated PostgreSQL add/read-back/sync/update/delete journey."
+    - file: "backend-go/internal/commerce/saved_items.go"
+      change_type: "modified"
+      description: "Registers cart route patterns and injects the configured mutation limiter while retaining saved-item routes."
+    - file: "backend-go/cmd/api/main.go"
+      change_type: "modified"
+      description: "Passes the configured cart mutation limiter to the commerce service."
+upstream_artifacts_consumed:
+  T012:
+    - artifact: ".github/modernize/rearchitecture/artifacts/plan.md#T012"
+      used_for: "Task scope and source route/controller references."
+    - artifact: ".github/modernize/rearchitecture/artifacts/spec.md#REQ-004"
+      used_for: "Cart/customer compatibility requirements."
+    - artifact: ".github/modernize/rearchitecture/artifacts/data-model.md#Persistence"
+      used_for: "Preserve existing PostgreSQL schema and data."
+    - artifact: ".github/modernize/rearchitecture/artifacts/T031-backend.md#Remaining Route Gaps"
+      used_for: "Current global route parity status and unresolved gaps."
+evidence_mapping:
+  T012:
+    - upstream: "plan.md#T012 + routes/cart.js"
+      output: "backend-go/internal/commerce/saved_items.go#RegisterRoutes"
+      evidence: "All five mounted cart method/path pairs are registered and exercised through platform.NewHandler."
+    - upstream: "spec.md#REQ-004 + controllers/cartController.js"
+      output: "backend-go/internal/commerce/cart.go"
+      evidence: "SQL-mock HTTP tests cover read, add/increment, update, delete, sync, owner fallback, and response fields."
+    - upstream: "data-model.md#Persistence"
+      output: "backend-go/internal/commerce/cart_integration_test.go#TestCartPostgresPersistenceReadBackAndSync"
+      evidence: "An isolated PostgreSQL schema verifies persistence and read-back without destructive schema changes."
+    - upstream: "T031-backend.md#Remaining Route Gaps"
+      output: "T012-backend.md#Broader T011–T034 Status"
+      evidence: "The global route/parity gaps remain explicit and are not represented as completed by this task."
+source_references:
+  T012:
+    source_files:
+      - file: "routes/cart.js"
+        methods_read: ["GET /", "POST /items", "PUT /items/:id", "DELETE /items/:id", "POST /sync"]
+      - file: "controllers/cartController.js"
+        methods_read: ["getCart", "addToCart", "updateCartItem", "removeCartItem", "syncCart"]
+    notes: "The behavior is client-ID/session based as in the Express handlers; cart schema was not changed."
+traceability:
+  - requirement: "REQ-002"
+    plan_item: "3.1"
+    task: "T012"
+    files: ["backend-go/internal/commerce/cart.go", "backend-go/internal/commerce/cart_test.go"]
+    status: "completed"
+  - requirement: "REQ-004"
+    plan_item: "3.1"
+    task: "T012"
+    files: ["backend-go/internal/commerce/cart.go", "backend-go/internal/commerce/cart_integration_test.go"]
+    status: "completed"
+  - requirement: "REQ-009"
+    plan_item: "3.1"
+    task: "T012"
+    files: ["backend-go/internal/commerce/cart_integration_test.go"]
+    status: "completed"
+  - requirement: "REQ-011"
+    plan_item: "3.1"
+    task: "T012"
+    files: ["backend-go/internal/commerce/cart_test.go"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: "HIGH"
+    message: "T031 still reports 19 unregistered mounted method/path pairs across T011/T017/T019 and eight admin-vendor operations; T032-T034 cannot be treated as passed, and Express must remain the default/fallback."
+test_results:
+  focused_cart:
+    command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 -run '^TestCart' ./internal/commerce"
+    passed: 11
+    failed: 0
+    skipped: 1
+    failures: []
+  postgres_cart_journey:
+    command: "docker compose -p nyle-store-go-cart-test -f backend-go/compose.test.yml up -d --wait; cd backend-go && NYLE_TEST_DATABASE_URL='postgres://nyle_test@127.0.0.1:55432/nyle_test?sslmode=disable' go test -race -count=1 ./internal/commerce -run '^TestCartPostgresPersistenceReadBackAndSync$'; docker compose -p nyle-store-go-cart-test -f backend-go/compose.test.yml down"
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  full_go_tests:
+    command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+    passed: 162
+    failed: 0
+    skipped: 11
+    failures: []
+    notes: "162 test events across 10 test-bearing packages; 11 DB-backed tests skipped because NYLE_TEST_DATABASE_URL was unset. The cart PostgreSQL journey passed separately."
+  additional_checks:
+    - command: "cd backend-go && go build ./..."
+      passed: true
+    - command: "cd backend-go && go vet ./..."
+      passed: true
+    - command: "git diff --check"
+      passed: true

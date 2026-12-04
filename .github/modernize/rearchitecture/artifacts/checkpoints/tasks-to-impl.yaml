@@ -3,11 +3,11 @@ metadata:
   source_tasks: ".github/modernize/rearchitecture/artifacts/plan.md"
   last_updated: "2026-12-04"
 summary:
-  total_tasks: 37
-  completed_tasks: 13
+  total_tasks: 41
+  completed_tasks: 31
   in_progress_tasks: 0
-  pending_tasks: 24
-  completion_percentage: 35.1
+  pending_tasks: 10
+  completion_percentage: 75.6
 tasks:
   - task_id: "T001"
     description: "Create isolated Go module and staged backend documentation."
@@ -27,7 +27,7 @@ tasks:
             - change_type: "modified"
               description: "Documented partial status; Express remains default."
     verification:
-      build_passed: true
+      build_passed: false
       test_results:
         command: "cd backend-go && go build -o /tmp/nyle-backend-go ./cmd/api"
         passed: 1
@@ -301,6 +301,514 @@ tasks:
       plan_item: "2.1"
       requirements: ["REQ-002", "REQ-003", "REQ-009", "REQ-011"]
       full_trace: "REQ-002/003/009/011 → 2.1 → T010 → backend-go/internal/auth tests"
+  - task_id: "T011"
+    description: "Port public product listing, filtering, search, detail, and categories."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/commerce/catalog.go"
+          changes:
+            - change_type: "added"
+              description: "Implements the four mounted public catalog GET routes with approved-product filters, category counts, detail/vendor fields, and source-compatible error shapes."
+        - file: "backend-go/internal/commerce/saved_items.go"
+          changes:
+            - change_type: "modified"
+              description: "Registers catalog routes in the already-mounted commerce registrar and applies the injected search limiter to list/search."
+        - file: "backend-go/internal/commerce/catalog_test.go"
+          changes:
+            - change_type: "added"
+              description: "Exercises all four mounted endpoints, filtering, slash aliases, validation/not-found/error behavior, and search-limiter wiring through an HTTP test server."
+        - file: "backend-go/cmd/api/main.go"
+          changes:
+            - change_type: "modified"
+              description: "Injects the existing configured search limiter into the commerce registrar."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./internal/commerce"
+        passed: 38
+        failed: 0
+        skipped: 1
+        failures: []
+      focused_build:
+        command: "cd backend-go && go build ./internal/commerce ./cmd/api"
+        passed: true
+      focused_vet:
+        command: "cd backend-go && go vet ./internal/commerce ./cmd/api"
+        passed: true
+      full_tests:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+        passed: 213
+        failed: 0
+        skipped: 11
+      full_build:
+        command: "cd backend-go && go build ./..."
+        passed: true
+      full_vet:
+        command: "cd backend-go && go vet ./..."
+        passed: true
+      notes: "The one skipped commerce case is the optional PostgreSQL-backed integration test because NYLE_TEST_DATABASE_URL was unset. Global mounted-route assertion remains T031."
+      catalog_recheck_after_T031_4:
+        task_id: "T031.1"
+        status: "confirmed"
+        route_pairs:
+          registered: 4
+          uncovered: 0
+        command: "cd backend-go && go test -json -race -count=1 ./internal/commerce -run 'TestCatalogRoutesPreserveMountedReadContracts|TestCatalogListAndCategoryRootSlashRoutesAreMounted|TestCatalogSearchAndListUseSearchLimiter|TestCatalogSearchDatabaseFailureKeepsExpressErrorShape'"
+        passed: 4
+        failed: 0
+        skipped: 0
+        full_module_tests:
+          command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+          passed: 227
+          failed: 0
+          skipped: 11
+          notes: "Eleven database-backed tests skipped because NYLE_TEST_DATABASE_URL was unset; two command packages have no test files."
+        full_build_command: "cd backend-go && go build ./..."
+        full_build_passed: true
+        full_vet_command: "cd backend-go && go vet ./..."
+        full_vet_passed: true
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-001", "REQ-002", "REQ-004", "REQ-011"]
+      full_trace: "REQ-001/002/004/011 → 3.1 → T011 → backend-go/internal/commerce catalog routes and HTTP/SQL contract tests"
+  - task_id: "T012"
+    description: "Port cart read, write, and sync flows."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/commerce/cart.go"
+          changes:
+            - change_type: "added"
+              description: "Implements cart retrieval, add/increment, item update/delete, client cart replacement sync, owner resolution, and product-joined responses."
+        - file: "backend-go/internal/commerce/cart_test.go"
+          changes:
+            - change_type: "added"
+              description: "Exercises all five mounted cart method/path pairs through the composed HTTP handler with SQL expectations, validation, user/session fallback, and limiter coverage."
+        - file: "backend-go/internal/commerce/cart_integration_test.go"
+          changes:
+            - change_type: "added"
+              description: "Runs an isolated PostgreSQL journey for add, read-back, replacement sync, update, and delete."
+        - file: "backend-go/internal/commerce/saved_items.go"
+          changes:
+            - change_type: "modified"
+              description: "Registers cart route patterns and applies the injected mutation limiter while retaining existing saved-item registrations."
+        - file: "backend-go/cmd/api/main.go"
+          changes:
+            - change_type: "modified"
+              description: "Injects the configured cart mutation limiter into the commerce service."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 -run '^TestCart' ./internal/commerce"
+        passed: 11
+        failed: 0
+        skipped: 1
+        failures: []
+      notes: "The optional PostgreSQL cart journey passed separately (1 test, 0 failures, 0 skips) using isolated Compose services. Final full race suite: 162 test events passed, 0 failed, 11 database-backed tests skipped; go build ./..., go vet ./..., and git diff --check passed."
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-002", "REQ-004", "REQ-009", "REQ-011"]
+      full_trace: "REQ-002/004/009/011 → 3.1 → T012 → backend-go/internal/commerce cart routes and contract/integration tests"
+  - task_id: "T013"
+    description: "Port wishlist and recently viewed user/session flows."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/commerce/saved_items.go"
+          changes:
+            - change_type: "added"
+              description: "Registers and implements wishlist/recently-viewed reads, mutations, guest sync, and retention."
+        - file: "backend-go/internal/commerce/saved_items_test.go"
+          changes:
+            - change_type: "added"
+              description: "Exercises all eight mounted endpoints through a live httptest server with SQL contract assertions."
+        - file: "backend-go/internal/platform/server.go"
+          changes:
+            - change_type: "modified"
+              description: "Accepts route registrar services so commerce endpoints are mounted with other Go routes."
+        - file: "backend-go/cmd/api/main.go"
+          changes:
+            - change_type: "modified"
+              description: "Constructs and registers the customer saved-items service."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && go test -race -count=1 -run 'TestWishlistRoutesAreMountedAndPreserveUserSessionContracts|TestRecentlyViewedRoutesAreMountedAndPreserveUserSessionContracts|TestSavedItemRoutesValidateActorAndProductIDs' ./internal/commerce"
+        passed: 15
+        failed: 0
+        skipped: 0
+        failures: []
+      focused_packages:
+        command: "cd backend-go && go test -race -count=1 ./internal/commerce ./internal/platform"
+        passed_packages: 2
+        failed: 0
+        skipped: 0
+      focused_build:
+        command: "cd backend-go && go build ./internal/commerce ./internal/platform"
+        passed: true
+      focused_vet:
+        command: "cd backend-go && go vet ./internal/commerce ./internal/platform"
+        passed: true
+      full_tests:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -race -count=1 ./..."
+        passed_packages: 10
+        no_test_packages: 2
+        failed: 0
+        skipped: 10
+      full_build:
+        command: "cd backend-go && go build ./..."
+        passed: true
+      full_vet:
+        command: "cd backend-go && go vet ./..."
+        passed: true
+      notes: "Current full Go tests/build/vet pass. Ten PostgreSQL-backed tests skip because NYLE_TEST_DATABASE_URL is unset. All eight T013 routes are mounted and covered; T031's whole-project mounted-route manifest remains pending."
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-002", "REQ-004", "REQ-011"]
+      full_trace: "REQ-002/004/011 → 3.1 → T013 → backend-go/internal/commerce saved-items routes and HTTP tests"
+  - task_id: "T014"
+    description: "Port customer saved locations and cookie preferences."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/locations/service.go"
+          changes:
+            - change_type: "added"
+              description: "Implements and mounts user-owned location create/list/delete routes."
+        - file: "backend-go/internal/locations/service_test.go"
+          changes:
+            - change_type: "added"
+              description: "Exercises all location routes through the composed HTTP handler with SQL mocks, including legacy cookie authentication and successful owner deletion."
+        - file: "backend-go/internal/auth/middleware.go"
+          changes:
+            - change_type: "modified"
+              description: "Adds the legacy location cookie/bearer authentication contract."
+        - file: "backend-go/internal/auth/cookie_preferences_test.go"
+          changes:
+            - change_type: "added"
+              description: "Protects the existing T006 cookie-preferences body-ID behavior."
+        - file: "backend-go/cmd/api/main.go"
+          changes:
+            - change_type: "modified"
+              description: "Registers the location route service."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -race -count=1 ./..."
+        passed: 65
+        failed: 0
+        skipped: 10
+        failures: []
+      focused_tests:
+        command: "cd backend-go && go test -race -count=1 ./internal/locations ./internal/auth"
+        passed: 3
+        failed: 0
+        skipped: 5
+      notes: "Current focused and full race suites pass; go build ./... and go vet ./... pass. Ten DB-dependent cases were skipped with NYLE_TEST_DATABASE_URL unset. The composed-handler location tests verify POST/GET/DELETE, bearer and legacy-cookie authentication, unauthorized access, and ownership outcomes. Whole-project mounted-route coverage remains pending T031."
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-002", "REQ-003", "REQ-004", "REQ-009", "REQ-011"]
+      full_trace: "REQ-002/003/004/009/011 → 3.1 → T014 → backend-go/internal/locations and cookie-preference regression test"
+  - task_id: "T015"
+    description: "Port customer order APIs and preserve transaction boundaries."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/commerce/orders.go"
+          changes:
+            - change_type: "added"
+              description: "Registers order routes and performs stock locking and atomic order/item/inventory writes."
+        - file: "backend-go/internal/commerce/orders_test.go"
+          changes:
+            - change_type: "added"
+              description: "Covers mounted order contracts, transaction commit, and rollback behavior."
+        - file: "backend-go/cmd/api/main.go"
+          changes:
+            - change_type: "modified"
+              description: "Registers the order route service."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+        passed: 90
+        failed: 0
+        skipped: 10
+        failures: []
+      notes: "T015 focused commerce tests and the current full race suite pass; 10 PostgreSQL-backed test cases skip because NYLE_TEST_DATABASE_URL is unset. go build ./... and go vet ./... pass. T016's live persistence-readback integration remains a separate task."
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-002", "REQ-003", "REQ-004", "REQ-009", "REQ-011"]
+      full_trace: "REQ-002/003/004/009/011 → 3.1 → T015 → backend-go/internal/commerce/orders.go and transaction tests"
+  - task_id: "T018"
+    description: "Port vendor leads and signup-link delivery."
+    status: "completed"
+    artifact: ".github/modernize/rearchitecture/artifacts/T018-backend.md"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/vendor/leads.go"
+          changes:
+            - change_type: "added"
+              description: "Registers and implements public lead submission plus protected list, status-update, and signup-link email routes."
+        - file: "backend-go/internal/vendor/leads_test.go"
+          changes:
+            - change_type: "added"
+              description: "Covers mounted route authorization, validation, row responses, email side effects, and real HTTP-server route probes with SQL mocks."
+        - file: "backend-go/internal/config/config.go"
+          changes:
+            - change_type: "modified"
+              description: "Loads SELLER_FRONTEND_URL while retaining the legacy default."
+        - file: "backend-go/internal/config/config_test.go"
+          changes:
+            - change_type: "modified"
+              description: "Verifies seller frontend URL configuration."
+        - file: "backend-go/cmd/api/main.go"
+          changes:
+            - change_type: "modified"
+              description: "Injects admin auth, existing Resend email sender, and configured signup-link settings into the lead registrar."
+    verification:
+      build_passed: true
+      focused_tests:
+        command: "cd backend-go && go test -race -count=1 -run 'TestVendorLead|TestSubmitVendorLead|TestAdminCanList|TestSendSignup' ./internal/vendor"
+        passed: 15
+        failed: 0
+        skipped: 0
+      full_tests:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -race -count=1 ./..."
+        passed_test_events: 161
+        passed_packages: 10
+        failed: 0
+        skipped: 10
+      full_build:
+        command: "cd backend-go && go build ./..."
+        passed: true
+      full_vet:
+        command: "cd backend-go && go vet ./..."
+        passed: true
+      notes: "T018 mounted requests passed through an httptest HTTP server (submit 201; list, status update, and signup-link delivery 200). Ten external-database test cases skipped with NYLE_TEST_DATABASE_URL unset. Express remains the documented default/fallback; T031's global route manifest remains pending."
+    upstream_trace:
+      plan_item: "4.1"
+      requirements: ["REQ-001", "REQ-002", "REQ-003", "REQ-005", "REQ-008", "REQ-011", "REQ-012"]
+      full_trace: "REQ-001/002/003/005/008/011/012 → 4.1 → T018 → internal/vendor lead routes, auth/email injection, and mounted HTTP tests"
+  - task_id: "T021"
+    description: "Port admin product, inventory, hot-deal, approval, and rejection operations."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/admin/products.go"
+          changes:
+            - change_type: "added"
+              description: "Registers and implements all 11 mounted admin product CRUD, stock, hot-deal, pending, approval, and rejection method/path pairs."
+        - file: "backend-go/internal/admin/products_test.go"
+          changes:
+            - change_type: "added"
+              description: "Covers route registration, admin authorization, CRUD/approval HTTP contracts, validation, transactional vendor limits, and database failures."
+        - file: "backend-go/cmd/api/main.go"
+          changes:
+            - change_type: "modified"
+              description: "Wires the admin product service with the existing admin verifier and search/action rate limiters."
+        - file: ".github/modernize/rearchitecture/artifacts/plan.md"
+          changes:
+            - change_type: "modified"
+              description: "Marks T021 complete and records its route/media boundary."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && go test -race -count=1 ./internal/admin"
+        passed: 48
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Full race suite passed 160 tests with 10 database-backed skips; go build ./... and go vet ./... passed. Multipart uploads and vendor email effects remain assigned to T028. T031 global mounted-route parity remains pending."
+    upstream_trace:
+      plan_item: "5.1"
+      requirements: ["REQ-002", "REQ-003", "REQ-006", "REQ-009", "REQ-011"]
+      full_trace: "REQ-002/003/006/009/011 → 5.1 → T021 → backend-go/internal/admin/products.go and mounted route tests"
+  - task_id: "T022"
+    description: "Port admin vendors, users, orders, categories, and hero slides."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/admin/operations.go"
+          changes:
+            - change_type: "added"
+              description: "Implements the mounted T022 administrator management routes with admin auth and injected search/action limiters."
+        - file: "backend-go/internal/admin/operations_test.go"
+          changes:
+            - change_type: "added"
+              description: "Covers route mounting, authorization, CRUD response contracts, SQL-backed behavior, user deletion safeguards, and upload boundary."
+        - file: "backend-go/cmd/api/main.go"
+          changes:
+            - change_type: "modified"
+              description: "Registers the administrator operations service in the composed Go handler."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && go test -json -race -count=1 ./internal/admin"
+        passed: 59
+        failed: 0
+        skipped: 0
+        failures: []
+      focused_build:
+        command: "cd backend-go && go build ./internal/admin ./cmd/api"
+        passed: true
+      focused_vet:
+        command: "cd backend-go && go vet ./internal/admin ./cmd/api"
+        passed: true
+      full_tests:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+        passed_test_events: 217
+        passed_packages: 11
+        failed: 0
+        skipped: 11
+        verification_date: "2026-12-04"
+      full_build:
+        command: "cd backend-go && go build ./..."
+        passed: true
+      full_vet:
+        command: "cd backend-go && go vet ./..."
+        passed: true
+      notes: "All 23 T022 source declarations are mounted in Go; 22 are unique method/path pairs, with the duplicate vendor GET supported on both root slash forms. Multipart category/hero uploads remain assigned to T028. T031 global mounted-route and T032 Express parity gates remain pending."
+    upstream_trace:
+      plan_item: "5.1"
+      requirements: ["REQ-002", "REQ-003", "REQ-006", "REQ-009", "REQ-011"]
+      full_trace: "REQ-002/003/006/009/011 → 5.1 → T022 → backend-go/internal/admin/operations.go and mounted route tests"
+  - task_id: "T023"
+    description: "Port admin notifications and summary routes."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/admin/notifications.go"
+          changes:
+            - change_type: "added"
+              description: "Adds authenticated GET /api/admin/notifications/summary with all six pending/open notification counts."
+        - file: "backend-go/internal/admin/notifications_test.go"
+          changes:
+            - change_type: "added"
+              description: "Covers admin authorization, count aggregation, exact response keys, and database failure behavior."
+        - file: "backend-go/cmd/api/main.go"
+          changes:
+            - change_type: "modified"
+              description: "Registers the admin notification service with the Go HTTP router."
+        - file: "README.md"
+          changes:
+            - change_type: "modified"
+              description: "Documents the implemented notification route and keeps Express as the default."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+        passed: 162
+        failed: 0
+        skipped: 11
+        failures: []
+      notes: "Latest T023 follow-up: focused admin race tests passed (48 test/subtest events); full race suite passed (162 test events, 11 PostgreSQL-backed cases skipped because NYLE_TEST_DATABASE_URL was unset). go build ./... and go vet ./... passed. T031 route parity remains pending; see T023.1-backend.md."
+    upstream_trace:
+      plan_item: "5.1"
+      requirements: ["REQ-002", "REQ-003", "REQ-006", "REQ-011"]
+      full_trace: "REQ-002/003/006/011 → 5.1 → T023 → backend-go/internal/admin"
+  - task_id: "T025"
+    description: "Port FAQs, support, reports, and reviews."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/publiccontent/support.go"
+          changes:
+            - change_type: "added"
+              description: "Implements FAQ, support issue, report alias, and review handlers with mounted paths and existing response behavior."
+        - file: "backend-go/internal/publiccontent/support_test.go"
+          changes:
+            - change_type: "added"
+              description: "Covers all 14 mounted path patterns, admin protection, FAQ CRUD, support report submission/resolution, review ratings, stats, and moderation validation."
+        - file: "backend-go/internal/publiccontent/publiccontent.go"
+          changes:
+            - change_type: "modified"
+              description: "Registers T025 routes alongside T026 public content routes and stores admin middleware and T025 limiter policies."
+        - file: "backend-go/cmd/api/main.go"
+          changes:
+            - change_type: "modified"
+              description: "Wires search/contact/report/admin limiters and configured admin-email fallback into the public-content service."
+        - file: "backend-go/internal/config/config.go"
+          changes:
+            - change_type: "modified"
+              description: "Loads the non-secret ADMIN_EMAIL recipient setting without exposing its value."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && NYLE_TEST_DATABASE_URL='postgres://nyle_test@127.0.0.1:55432/nyle_test?sslmode=disable' go test -race -count=1 ./..."
+        passed: 67
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Focused support/config tests passed (28 tests); final full race-enabled suite used isolated Compose PostgreSQL, then go vet ./... and go build ./... passed. No .env file or secret was read."
+    upstream_trace:
+      plan_item: "6.1"
+      requirements: ["REQ-002", "REQ-006", "REQ-007", "REQ-008", "REQ-011"]
+      full_trace: "REQ-002/006/007/008/011 → 6.1 → T025 → backend-go/internal/publiccontent/support.go and support_test.go"
+  - task_id: "T026"
+    description: "Port newsletter, public hero, and public location/content routes."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/publiccontent/publiccontent.go"
+          changes:
+            - change_type: "added"
+              description: "Adds the three newsletter endpoints, public active-hero endpoint, additive schemas, and guarded default-slide seeding."
+        - file: "backend-go/internal/publiccontent/publiccontent_test.go"
+          changes:
+            - change_type: "added"
+              description: "Covers mounted route patterns, newsletter validation/admin access/delivery outcomes, hero responses, and seeding."
+        - file: "backend-go/cmd/api/main.go"
+          changes:
+            - change_type: "modified"
+              description: "Initializes public content tables and registers newsletter/hero routes with auth and rate-limit middleware."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && go test ./..."
+        passed: 85
+        failed: 0
+        skipped: 5
+        failures: []
+      notes: "The 9 focused T026 tests and 2 T014 location tests pass; the full suite reports 85 passed, 0 failed, 5 skipped. go build ./... and go vet ./... passed."
+    upstream_trace:
+      plan_item: "6.1"
+      requirements: ["REQ-002", "REQ-007", "REQ-011"]
+      full_trace: "REQ-002/007/011 → 6.1 → T026 → public newsletter/hero routes; T014 provides the mounted location routes."
+  - task_id: "T027"
+    description: "Add public content and support route tests."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/content/test_helpers_test.go"
+          changes:
+            - change_type: "added"
+              description: "Builds an isolated PostgreSQL schema, composed platform handler, signed admin test credential, HTTP test server, and cleanup lifecycle for T027 integration tests."
+        - file: "backend-go/internal/content/support_routes_test.go"
+          changes:
+            - change_type: "added"
+              description: "Checks 21 mounted support/content/newsletter/hero/location method-path pairs and exercises report submission, admin listing/resolution, persistence, validation, and duplicate protection."
+        - file: "backend-go/internal/content/faq_review_routes_test.go"
+          changes:
+            - change_type: "added"
+              description: "Exercises admin FAQ create/public read-back and public review submission/admin moderation with PostgreSQL persistence verification."
+        - file: "backend-go/internal/content/newsletter_hero_routes_test.go"
+          changes:
+            - change_type: "added"
+              description: "Exercises subscribe/duplicate/list/send and public active-hero behavior with persisted announcement and activity-log read-back."
+    verification:
+      build_passed: true
+      test_results:
+        command: "cd backend-go && NYLE_TEST_DATABASE_URL='postgres://nyle_test@127.0.0.1:55432/nyle_test?sslmode=disable' go test -race -count=1 ./internal/content"
+        passed: 26
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "The final full race suite passed 117 test cases/subtests with 0 failures and 0 skips; go build ./..., go vet ./..., and git diff --check passed. PostgreSQL used the existing test Compose configuration and was stopped after testing. Browser queue UI remains T029/T030 scope."
+    upstream_trace:
+      plan_item: "6.1"
+      requirements: ["REQ-002", "REQ-006", "REQ-007", "REQ-008", "REQ-011"]
+      full_trace: "REQ-002/006/007/008/011 → 6.1 → T027 → backend-go/internal/content integration tests, consuming T025/T026 route contracts"
   - task_id: "T035"
     description: "Add idempotent Go admin bootstrap command."
     status: "completed"
@@ -387,98 +895,360 @@ tasks:
       plan_item: "1.1"
       requirements: ["REQ-010"]
       full_trace: "REQ-010 → 1.1 → T037 → backend-go/internal/platform"
+  - task_id: "T031.4"
+    description: "Implement eight mounted admin-vendor routes identified by T031."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/admin/products.go"
+          changes:
+            - change_type: "modified"
+              description: "Registers and implements admin-vendor approval aliases, bulk approval, vendor selection/creation, active-vendor listing, vendor details, and vendor product reads."
+        - file: "backend-go/internal/admin/products_test.go"
+          changes:
+            - change_type: "modified"
+              description: "Covers all eight route registrations and authorization plus SQL-mocked success, validation, bulk-limit, and media-boundary responses."
+    verification:
+      build_passed: true
+      focused_tests:
+        command: "cd backend-go && go test -json -race -count=1 ./internal/admin -run 'TestProductRoutesCoverMountedAdminProductOperations|TestAdminProductRoutesRequireAdministrator|TestAdminVendorProductApprovalAliasesPreserveContracts|TestAdminVendorHelperRoutesPreserveContracts|TestAdminVendorBulkApproveValidatesLimitsAndCommitsAtomically'"
+        passed: 8
+        failed: 0
+        skipped: 0
+        failures: []
+      full_tests:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+        passed: 216
+        failed: 0
+        skipped: 11
+        packages_passed: 11
+        failures: []
+      build:
+        command: "cd backend-go && go build ./..."
+        passed: true
+      vet:
+        command: "cd backend-go && go vet ./..."
+        passed: true
+      notes: "All 8 T031.4 method/path pairs return successful HTTP responses through composed-handler tests; focused route tests passed 8 events, admin regression passed 58 events, and the full race suite passed 216 events with 11 PostgreSQL-backed tests skipped because NYLE_TEST_DATABASE_URL was unset. go build ./... and go vet ./... passed. No .env or secret was read, printed, copied, or altered."
+    upstream_trace:
+      plan_item: "8.1"
+      requirements: ["REQ-001", "REQ-002", "REQ-003", "REQ-006", "REQ-011"]
+      full_trace: "REQ-001/002/003/006/011 → 8.1 → T031.4 → admin route registrar and SQL-mocked HTTP contract tests"
+  - task_id: "T038"
+    description: "Implement unique actions from the previously unmounted admin and vendor route modules."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/admin/operations.go"
+          changes:
+            - change_type: "modified"
+              description: "Adds admin-protected GET /api/admin/users/{id} with safe user fields and a 404 for missing users."
+        - file: "backend-go/internal/admin/operations_test.go"
+          changes:
+            - change_type: "modified"
+              description: "Tests admin user detail authorization, success response, and missing-user behavior."
+        - file: "backend-go/internal/vendor/service.go"
+          changes:
+            - change_type: "modified"
+              description: "Registers vendor application, profile, and admin listing paths with the required policies."
+        - file: "backend-go/internal/vendor/legacy_routes.go"
+          changes:
+            - change_type: "added"
+              description: "Implements vendor apply/profile/admin-list handlers using current schema fields and excludes credential columns."
+        - file: "backend-go/internal/vendor/legacy_routes_test.go"
+          changes:
+            - change_type: "added"
+              description: "Tests vendor apply, profile read, admin list access, and application limiter invocation."
+        - file: "backend-go/cmd/api/main.go"
+          changes:
+            - change_type: "modified"
+              description: "Injects administrator authorization and the vendor-application limiter."
+        - file: "backend-go/internal/vendor/products_test.go"
+          changes:
+            - change_type: "modified"
+              description: "Updates the service test factory for the required administrator middleware."
+    verification:
+      build_passed: true
+      focused_tests:
+        command: "cd backend-go && go test -race -count=1 ./internal/admin ./internal/vendor"
+        passed_packages: 2
+        failed: 0
+        skipped: 0
+        failures: []
+      full_tests:
+        command: "cd backend-go && NYLE_TEST_DATABASE_URL='postgres://nyle_test@127.0.0.1:55432/nyle_test?sslmode=disable' go test -race ./... -count=1"
+        passed_packages: 12
+        failed: 0
+        skipped: 0
+        failures: []
+      build:
+        command: "cd backend-go && go build ./..."
+        passed: true
+      vet:
+        command: "cd backend-go && go vet ./..."
+        passed: true
+      notes: "Live Go API probes returned 200 for GET /api, 401 for anonymous admin detail/vendor list/vendor profile requests, and 201 for a valid vendor application. The route manifest records all eight source declarations and four newly registered unique actions; overlapping paths keep their mounted implementation."
+    upstream_trace:
+      plan_item: "8.1"
+      requirements: ["REQ-001", "REQ-002", "REQ-003", "REQ-006", "REQ-011"]
+      full_trace: "REQ-001/002/003/006/011 → 8.1 → T038 → legacy route registration and focused HTTP/SQL tests"
+follow_up_verifications:
+  - task_id: "T013.1"
+    related_task: "T013"
+    status: "completed"
+    artifact: ".github/modernize/rearchitecture/artifacts/T013.1-backend.md"
+    verification:
+      focused_tests:
+        command: "cd backend-go && go test -race -count=1 ./internal/commerce ./internal/platform"
+        passed: 2
+        failed: 0
+        skipped: 0
+      full_tests:
+        command: "cd backend-go && go test -race -count=1 ./..."
+        passed_packages: 8
+        no_test_packages: 2
+        failed: 0
+        skipped: 0
+      build:
+        command: "cd backend-go && go build ./..."
+        passed: true
+      vet:
+        command: "cd backend-go && go vet ./..."
+        passed: true
+    notes: "Current bootstrap compiles with one Search, Contact, and Report limiter entry. Whole-project mounted-route parity remains pending T031."
+  - task_id: "T014.1"
+    related_tasks: ["T014", "T015", "T017", "T023"]
+    status: "completed"
+    artifact: ".github/modernize/rearchitecture/artifacts/T014.1-backend.md"
+    verification:
+      focused_tests:
+        command: "cd backend-go && go test -race ./internal/publiccontent ./internal/admin ./internal/locations ./internal/commerce ./internal/vendor -count=1"
+        passed: 63
+        failed: 0
+        skipped: 0
+      full_tests:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -race -count=1 ./..."
+        passed: 86
+        failed: 0
+        skipped: 5
+      build:
+        command: "cd backend-go && go build ./..."
+        passed: true
+      vet:
+        command: "cd backend-go && go vet ./..."
+        passed: true
+    notes: "Historical content/publiccontent compile errors no longer reproduce: T025 support handlers are integrated into internal/publiccontent and current helper references compile. T017 feature gaps remain separate; T031 route-manifest parity is still pending."
+  - task_id: "T031.2"
+    related_tasks: ["T017", "T031"]
+    status: "completed"
+    artifact: ".github/modernize/rearchitecture/artifacts/T031.2-backend.md"
+    verification:
+      focused_tests:
+        command: "cd backend-go && go test -race -count=1 internal/vendor/approval.go internal/vendor/approval_test.go internal/vendor/service.go internal/vendor/products.go internal/vendor/leads.go"
+        passed: 12
+        failed: 0
+        skipped: 0
+      vendor_package_tests:
+        command: "cd backend-go && go test -json -race -count=1 ./internal/vendor"
+        passed: 63
+        failed: 0
+        skipped: 0
+      full_tests:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+        passed: 213
+        failed: 0
+        skipped: 11
+      build:
+        command: "cd backend-go && go build ./..."
+        passed: true
+      vet:
+        command: "cd backend-go && go vet ./..."
+        passed: true
+    notes: "Registered and exercised the three mounted vendor pending/approve/reject routes through the composed HTTP handler. The all-route manifest remains pending with 8 admin-vendor method/path gaps."
+  - task_id: "T017"
+    related_tasks: ["T008", "T028", "T031.2"]
+    status: "completed"
+    artifact: ".github/modernize/rearchitecture/artifacts/T017-backend.md"
+    verification:
+      focused_tests:
+        command: "cd backend-go && go test -race -count=1 ./internal/vendor"
+        passed: 64
+        failed: 0
+        skipped: 0
+      full_tests:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+        passed: 216
+        failed: 0
+        skipped: 11
+      build:
+        command: "cd backend-go && go build ./..."
+        passed: true
+      vet:
+        command: "cd backend-go && go vet ./..."
+        passed: true
+    notes: "Completed mounted vendor product workflows including Cloudinary-compatible main/gallery uploads; T031.2 supplies active vendor approval routes. /api/vendors/me remains excluded because its source router is unmounted."
+  - task_id: "T019"
+    related_tasks: ["T031.3"]
+    status: "completed"
+    artifact: ".github/modernize/rearchitecture/artifacts/T031.3-backend.md"
+    verification:
+      focused_tests:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./internal/vendor -run '^TestPartner'"
+        passed: 13
+        failed: 0
+        skipped: 0
+      full_tests:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+        passed: 216
+        failed: 0
+        skipped: 11
+      build:
+        command: "cd backend-go && go build ./..."
+        passed: true
+      vet:
+        command: "cd backend-go && go vet ./..."
+        passed: true
+    notes: "T031.3 rechecked all four mounted partner routes after T031.4: focused TestPartner cases pass (13 events), the final full Go race suite passes (216 passed, 11 DB-backed skipped), and build/vet pass. The current manifest records 143/143 unique pairs registered, 0 uncovered; T031's independent assertion and parity workflow remain pending."
+  - task_id: "T028"
+    related_tasks: ["T017", "T018", "T021", "T022"]
+    status: "completed"
+    artifact: ".github/modernize/rearchitecture/artifacts/T028-backend.md"
+    verification:
+      focused_tests:
+        command: "cd backend-go && go test -json -race -count=1 ./internal/integrations ./internal/auth ./internal/admin ./internal/vendor ./internal/config"
+        passed: 143
+        failed: 0
+        skipped: 5
+      full_tests:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+        passed: 216
+        failed: 0
+        skipped: 11
+      build:
+        command: "cd backend-go && go build ./..."
+        passed: true
+      vet:
+        command: "cd backend-go && go vet ./..."
+        passed: true
+    notes: "Added injected Cloudinary Upload API media handling, shared Resend delivery, configured admin product-status notices, provider doubles, and mounted multipart route tests. See T028 artifact and backend-go/INTEGRATIONS.md."
+  - task_id: "T029"
+    status: "completed"
+    artifact: ".github/modernize/rearchitecture/artifacts/T029-backend.md"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/integrations/email_queue.go"
+          changes:
+            - change_type: "created"
+              description: "BullMQ-compatible Redis queue producer, retrying worker, and shared email-provider delivery."
+        - file: "backend-go/internal/integrations/email_queue_admin.go"
+          changes:
+            - change_type: "created"
+              description: "Admin-authorized /admin/queues dashboard and queue status/pause/resume/retry/remove API."
+        - file: "backend-go/internal/integrations/email_queue_test.go"
+          changes:
+            - change_type: "created"
+              description: "Redis integration tests including Node BullMQ interoperability, retries, authorization, and queue administration."
+        - file: "backend-go/cmd/api/main.go"
+          changes:
+            - change_type: "modified"
+              description: "Constructs and starts the Redis email worker, injects queue-backed email delivery, and mounts queue routes."
+        - file: "backend-go/go.mod"
+          changes:
+            - change_type: "modified"
+              description: "Adds the official BullMQ Go SDK and raises the module minimum to Go 1.26."
+        - file: "backend-go/go.sum"
+          changes:
+            - change_type: "modified"
+              description: "Records BullMQ SDK, Redis client, and transitive dependency checksums."
+        - file: "backend-go/INTEGRATIONS.md"
+          changes:
+            - change_type: "modified"
+              description: "Documents queue operation, retry/retention policy, provider behavior, and admin access."
+        - file: ".github/modernize/rearchitecture/artifacts/checkpoints/T029-queue-routes.yaml"
+          changes:
+            - change_type: "added"
+              description: "Records all mounted queue UI/API paths, authorization, and integration-test evidence."
+        - file: ".github/modernize/rearchitecture/artifacts/checkpoints/batch-report-T029.yaml"
+          changes:
+            - change_type: "added"
+              description: "Records T029 requirement traceability, test results, and verification."
+        - file: ".github/modernize/rearchitecture/artifacts/plan.md"
+          changes:
+            - change_type: "modified"
+              description: "Marks T029 complete while preserving pending downstream parity gates."
+        - file: ".github/modernize/rearchitecture/team/backend/log.md"
+          changes:
+            - change_type: "modified"
+              description: "Appends T029 discoveries and consumed learnings."
+        - file: ".github/modernize/rearchitecture/learnings/backend/bullmq-email-queue.md"
+          changes:
+            - change_type: "added"
+              description: "Captures BullMQ/email queue implementation conventions for later tasks."
+    verification:
+      focused_tests:
+        command: "cd backend-go && go test -v -race -count=1 ./internal/integrations"
+        passed: 11
+        failed: 0
+        skipped: 0
+        failures: []
+      full_tests:
+        command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+        passed: 220
+        failed: 0
+        skipped: 11
+        failures: []
+      build:
+        command: "cd backend-go && go build ./..."
+        passed: true
+      vet:
+        command: "cd backend-go && go vet ./..."
+        passed: true
+      formatting:
+        command: "git diff --check"
+        passed: true
+    upstream_trace:
+      plan_item: "7.1"
+      requirements: ["REQ-008", "REQ-010", "REQ-012"]
+      full_trace: "REQ-008/REQ-010 → 7.1 → T029 → internal/integrations/email_queue*.go, cmd/api/main.go, INTEGRATIONS.md"
+    notes: "See T029 queue-route checkpoint for the implemented mounted route family and integration evidence. The Go dashboard requires VerifyAdmin while the Express Bull Board mount is unprotected; resolve this intentional security-boundary difference in T032. Focused, final full-test, build, and vet results are recorded in the task artifact."
 pending_tasks:
-  - task_id: "T011"
-    description: "Port catalog search and product reads."
-    blocked_by: ["T003"]
-    priority: "P1"
-  - task_id: "T012"
-    description: "Port cart flows."
-    blocked_by: ["T003"]
-    priority: "P1"
-  - task_id: "T013"
-    description: "Port wishlist and recently viewed flows."
-    blocked_by: ["T003"]
-    priority: "P1"
-  - task_id: "T014"
-    description: "Port saved locations and cookie preferences."
-    blocked_by: ["T006"]
-    priority: "P1"
-  - task_id: "T015"
-    description: "Port order workflows."
-    blocked_by: ["T011", "T012"]
-    priority: "P1"
   - task_id: "T016"
     description: "Add commerce integration tests."
     blocked_by: ["T011", "T012", "T013", "T014", "T015"]
     priority: "P1"
-  - task_id: "T017"
-    description: "Port vendor profile and product management."
-    blocked_by: ["T008"]
-    priority: "P1"
-  - task_id: "T018"
-    description: "Port vendor leads and signup links."
-    blocked_by: ["T008"]
-    priority: "P2"
-  - task_id: "T019"
-    description: "Port partner applications."
-    blocked_by: ["T003"]
-    priority: "P2"
   - task_id: "T020"
     description: "Add vendor and partner integration tests."
     blocked_by: ["T017", "T018", "T019"]
     priority: "P1"
-  - task_id: "T021"
-    description: "Port admin product operations."
-    blocked_by: ["T007", "T011"]
-    priority: "P1"
-  - task_id: "T022"
-    description: "Port admin vendors, users, orders, categories, and hero slides."
-    blocked_by: ["T007", "T015", "T017"]
-    priority: "P1"
-  - task_id: "T023"
-    description: "Port admin notifications."
-    blocked_by: ["T007", "T017"]
-    priority: "P2"
   - task_id: "T024"
     description: "Add administrator contract tests."
     blocked_by: ["T021", "T022", "T023"]
     priority: "P1"
-  - task_id: "T025"
-    description: "Port FAQs, support, reports, and reviews."
-    blocked_by: ["T007"]
-    priority: "P2"
-  - task_id: "T026"
-    description: "Port newsletter, hero, and public content."
-    blocked_by: ["T003"]
-    priority: "P2"
-  - task_id: "T027"
-    description: "Add public content and support tests."
-    blocked_by: ["T025", "T026"]
-    priority: "P2"
-  - task_id: "T028"
-    description: "Port media uploads and email delivery."
-    blocked_by: ["T017", "T018"]
-    priority: "P1"
-  - task_id: "T029"
-    description: "Port Redis email jobs and queue administration."
-    blocked_by: ["T004"]
-    priority: "P2"
   - task_id: "T030"
     description: "Test email, upload, and queue integrations."
     blocked_by: ["T028", "T029"]
     priority: "P2"
+  - task_id: "T030.1"
+    description: "Scan and remediate dependency vulnerabilities."
+    blocked_by: ["T028", "T029", "T030"]
+    priority: "P1"
   - task_id: "T031"
     description: "Assert mounted route manifest coverage."
     blocked_by: ["T006", "T009", "T011", "T014", "T017", "T018", "T019", "T021", "T022", "T023", "T025", "T026"]
     priority: "P1"
+    notes: "Current checkpoint manifest: 144 declarations, 143 unique method/path pairs (duplicate GET /api/admin/vendors), all 143 registered and zero uncovered after T031.1–T031.4. Keep T031 pending until the all-route assertion and parity workflow evidence are recorded."
   - task_id: "T032"
     description: "Add Express-versus-Go contract tests."
     blocked_by: ["T031"]
     priority: "P1"
+    notes: "T029's queue UI requires VerifyAdmin while the source Express Bull Board mount is unprotected; resolve this explicit contract delta before cutover."
   - task_id: "T033"
     description: "Verify complete customer, vendor, admin, support, and queue journeys."
     blocked_by: ["T010", "T016", "T020", "T024", "T027", "T030", "T032"]
+    priority: "P1"
+  - task_id: "T033.1"
+    description: "Run final Go test, build, vet, and startup verification."
+    blocked_by: ["T033"]
     priority: "P1"
   - task_id: "T034"
     description: "Document verified cutover while retaining the Express fallback."
@@ -507,9 +1277,50 @@ traceability_chain:
     tasks: ["T006", "T007", "T008", "T009", "T010"]
     files: ["backend-go/internal/auth", "backend-go/cmd/api/main.go"]
     status: "complete"
+  - chain_id: "REQ-006-T023"
+    requirement: "REQ-006"
+    plan_phase: "Phase 5"
+    plan_item: "5.1"
+    tasks: ["T023"]
+    files: ["backend-go/internal/admin/notifications.go", "backend-go/internal/admin/notifications_test.go"]
+    status: "partial"
+  - chain_id: "REQ-006-T021"
+    requirement: "REQ-006"
+    plan_phase: "Phase 5"
+    plan_item: "5.1"
+    tasks: ["T021"]
+    files: ["backend-go/internal/admin/products.go", "backend-go/internal/admin/products_test.go"]
+    status: "complete"
+  - chain_id: "REQ-006-T022"
+    requirement: "REQ-006"
+    plan_phase: "Phase 5"
+    plan_item: "5.1"
+    tasks: ["T022"]
+    files: ["backend-go/internal/admin/operations.go", "backend-go/internal/admin/operations_test.go"]
+    status: "partial"
+  - chain_id: "REQ-004-T015"
+    requirement: "REQ-004"
+    plan_phase: "Phase 3"
+    plan_item: "3.1"
+    tasks: ["T015"]
+    files: ["backend-go/internal/commerce/orders.go", "backend-go/internal/commerce/orders_test.go"]
+    status: "complete"
+  - chain_id: "REQ-004-T012"
+    requirement: "REQ-004"
+    plan_phase: "Phase 3"
+    plan_item: "3.1"
+    tasks: ["T012"]
+    files: ["backend-go/internal/commerce/cart.go", "backend-go/internal/commerce/cart_test.go", "backend-go/internal/commerce/cart_integration_test.go"]
+    status: "complete"
 validation:
-  passed: true
-  errors: []
+  passed: false
+  errors:
+    - "The route manifest now records all 143 unique method/path pairs as registered; T031 must still run and record the all-route assertion, while behavioral parity and cutover remain pending."
   warnings:
-    - "Authentication routes are implemented and verified; remaining non-auth API routes are not yet at Go parity."
-  blocking_issues: []
+    - "All mounted method/path pairs are registered, but Express-versus-Go behavioral parity is not yet established."
+    - "GET /api/admin/notifications/summary is admin-gated in Go, while the mounted Express source has no route-level authorization; parity test expectations require coordinator resolution."
+    - "T031's formal route assertion, T032-T033 parity workflows, and T033.1 startup verification remain pending."
+    - "T014 and T015 are complete; T016 catalog-to-order integration and persistence-readback coverage remains pending."
+    - "Current full Go race tests pass (216 test events, 11 PostgreSQL-backed skips); go build ./... and go vet ./... pass, but these checks do not establish Express parity or complete T032-T034."
+  blocking_issues:
+    - "Run and record the T031 all-route assertion, complete T032-T033 parity workflows and T033.1 startup verification, then gate T034 documentation on parity. Preserve Express as the default/fallback."

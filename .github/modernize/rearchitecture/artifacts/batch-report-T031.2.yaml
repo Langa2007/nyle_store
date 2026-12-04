@@ -1,0 +1,131 @@
+batch_id: "T031.2"
+completed_tasks: ["T031.2"]
+blocked_tasks: []
+files_changed:
+  T031.2:
+    - file: "backend-go/internal/vendor/approval.go"
+      change_type: "created"
+      description: "Added the admin-gated pending-vendor list and approve/reject status routes, email attempts, and route-specific limiters."
+    - file: "backend-go/internal/vendor/approval_test.go"
+      change_type: "created"
+      description: "Added mounted HTTP/SQL-mock contracts for route registration, authorization, payloads, status updates, email failures, and DB errors."
+    - file: "backend-go/cmd/api/main.go"
+      change_type: "modified"
+      description: "Composed ApprovalService in the Go API while retaining existing Express startup behavior."
+    - file: ".github/modernize/rearchitecture/artifacts/checkpoints/T031-mounted-routes.yaml"
+      change_type: "modified"
+      description: "Marked the three approval routes registered; subsequent T031.4 work has since completed all 143 unique pairs."
+    - file: ".github/modernize/rearchitecture/artifacts/checkpoints/tasks-to-impl.yaml"
+      change_type: "modified"
+      description: "Recorded T031.2 verification and noted T017's approval-route subtask is closed while media remains pending."
+    - file: ".github/modernize/rearchitecture/artifacts/plan.md"
+      change_type: "modified"
+      description: "Documented the separate T031.2 closure in the T017 scope; kept T017 pending for media."
+    - file: ".github/modernize/rearchitecture/artifacts/T017-backend.md"
+      change_type: "modified"
+      description: "Clarified that mounted approval routes are now covered by T031.2 and do not close T017 media work."
+    - file: ".github/modernize/rearchitecture/artifacts/T031-backend.md"
+      change_type: "modified"
+      description: "Updated current route coverage, remaining gaps, and verification evidence."
+    - file: ".github/modernize/rearchitecture/artifacts/T031.2-backend.md"
+      change_type: "created"
+      description: "Recorded implementation scope, upstream traceability, tests, and remaining parity blockers."
+upstream_artifacts_consumed:
+  T031.2:
+    - artifact: ".github/modernize/rearchitecture/artifacts/T031-backend.md#Remaining Route Gaps"
+      used_for: "Identified the three active vendor approval routes absent from the mounted Go route set."
+    - artifact: ".github/modernize/rearchitecture/artifacts/T017-backend.md#Mounted T017 Route Coverage, #Remaining T017 Gaps"
+      used_for: "Followed existing vendor service ownership and kept multipart uploads assigned to T028."
+    - artifact: ".github/modernize/rearchitecture/artifacts/plan.md#T017, #T031"
+      used_for: "Applied the route parity and fallback constraints without marking broader tasks complete."
+    - artifact: ".github/modernize/rearchitecture/artifacts/spec.md#Scope Baseline, REQ-002, REQ-003, REQ-005, REQ-008, REQ-012"
+      used_for: "Preserved mounted API scope, observable response behavior, admin authorization, email integration, and Express fallback."
+evidence_mapping:
+  T031.2:
+    - upstream: "T031-backend.md#Remaining Route Gaps"
+      output: "backend-go/internal/vendor/approval.go#RegisterRoutes"
+      evidence: "All three missing paths are registered and tested through the composed platform handler."
+    - upstream: "routes/vendorRoutes.js#pending/approve/reject"
+      output: "backend-go/internal/vendor/approval.go"
+      evidence: "Mounted tests assert response fields, status/error messages, authorization, update states, and email delivery attempt behavior."
+    - upstream: "T017-backend.md#Remaining T017 Gaps"
+      output: "plan.md#T017, checkpoints/tasks-to-impl.yaml#pending_tasks"
+      evidence: "Approval-route gaps are closed; T017 remains pending for multipart media support."
+    - upstream: "checkpoints/T031-mounted-routes.yaml#counts, #routes"
+      output: "T031-backend.md#Status, #Remaining Route Gaps"
+      evidence: "Manifest records 143/143 unique pairs registered and zero uncovered pairs; the independent T031 assertion remains pending."
+source_references:
+  T031.2:
+    source_files:
+      - file: "routes/vendorRoutes.js"
+        methods_read: ["GET /pending", "PUT /:id/approve", "PUT /:id/reject"]
+      - file: "index.js"
+        methods_read: ["mount vendorRoutes at /api/vendors"]
+    branches_preserved: 5
+    validations_preserved: 2
+    error_paths_preserved: 3
+    side_effects_preserved: 2
+    notes: "Used the active mounted router contract; did not add the /api/vendors/me handler from the unmounted router."
+traceability:
+  - requirement: "REQ-002"
+    plan_item: "4.1"
+    task: "T031.2"
+    files: ["backend-go/internal/vendor/approval.go", "backend-go/internal/vendor/approval_test.go"]
+    source_files: ["routes/vendorRoutes.js"]
+    status: "completed"
+  - requirement: "REQ-003"
+    plan_item: "4.1"
+    task: "T031.2"
+    files: ["backend-go/internal/vendor/approval.go", "backend-go/internal/vendor/approval_test.go"]
+    source_files: ["routes/vendorRoutes.js"]
+    status: "completed"
+  - requirement: "REQ-005"
+    plan_item: "4.1"
+    task: "T031.2"
+    files: ["backend-go/internal/vendor/approval.go", "backend-go/internal/vendor/approval_test.go"]
+    source_files: ["routes/vendorRoutes.js"]
+    status: "partial"
+  - requirement: "REQ-012"
+    plan_item: "8.1"
+    task: "T031.2"
+    files: ["backend-go/cmd/api/main.go", ".github/modernize/rearchitecture/artifacts/checkpoints/T031-mounted-routes.yaml"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: "HIGH"
+    message: "The manifest lists all unique routes as registered, but T031's independent assertion and T032-T034 parity/cutover gates remain pending."
+  - severity: "INFO"
+    message: "The complete Go suite/build/vet pass does not replace live PostgreSQL read-back or Express-versus-Go parity verification."
+test_results:
+  T031.2:
+    command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+    passed: 213
+    failed: 0
+    skipped: 11
+    failures: []
+verification:
+  focused_route_tests:
+    command: "cd backend-go && go test -race -count=1 internal/vendor/approval.go internal/vendor/approval_test.go internal/vendor/service.go internal/vendor/products.go internal/vendor/leads.go"
+    passed: 12
+    failed: 0
+    skipped: 0
+  focused_vendor_package:
+    command: "cd backend-go && go test -json -race -count=1 ./internal/vendor"
+    passed: 63
+    failed: 0
+    skipped: 0
+  build:
+    command: "cd backend-go && go build ./..."
+    passed: true
+  vet:
+    command: "cd backend-go && go vet ./..."
+    passed: true
+  diff_check:
+    command: "git diff --check"
+    passed: true
+  route_manifest:
+    declarations: 144
+    unique_pairs: 143
+    registered: 143
+    uncovered: 0

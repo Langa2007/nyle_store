@@ -1,0 +1,129 @@
+batch_id: "T031.4"
+completed_tasks: ["T031.4"]
+blocked_tasks: []
+files_changed:
+  T031.4:
+    - file: "backend-go/internal/admin/products.go"
+      change_type: "modified"
+      description: "Adds the eight mounted admin-vendor routes, protected handlers, bulk approval transaction, and shared dispatcher for overlapping vendor helper route patterns."
+    - file: "backend-go/internal/admin/products_test.go"
+      change_type: "modified"
+      description: "Adds composed-handler route, authorization, SQL-backed response, bulk-limit, and upload-boundary tests."
+    - file: ".github/modernize/rearchitecture/artifacts/checkpoints/T031-mounted-routes.yaml"
+      change_type: "modified"
+      description: "Marks the eight route pairs registered and updates unique coverage to 143/143."
+    - file: ".github/modernize/rearchitecture/artifacts/plan.md"
+      change_type: "modified"
+      description: "Records T031.4 as completed and updates the route coverage note while leaving T031 pending."
+    - file: ".github/modernize/rearchitecture/artifacts/checkpoints/tasks-to-impl.yaml"
+      change_type: "modified"
+      description: "Records T031.4 verification, updates current route status, and preserves remaining parity blockers."
+    - file: ".github/modernize/rearchitecture/artifacts/T031-backend.md"
+      change_type: "modified"
+      description: "Updates the route audit from eight uncovered pairs to zero and records current parity gate status."
+    - file: ".github/modernize/rearchitecture/artifacts/T022-backend.md"
+      change_type: "modified"
+      description: "Marks the eight adjacent admin-vendor route additions as completed by T031.4 and removes the stale route-gap list."
+    - file: ".github/modernize/rearchitecture/artifacts/T031.4-backend.md"
+      change_type: "added"
+      description: "Documents route behavior, upstream traceability, and verification results."
+    - file: ".github/modernize/rearchitecture/learnings/backend/postgres-aggregate-json-compatibility.md"
+      change_type: "added"
+      description: "Records node-postgres aggregate type compatibility guidance for future Go ports."
+    - file: ".github/modernize/rearchitecture/team/backend/log.md"
+      change_type: "updated"
+      description: "Records implementation discoveries, resolution patterns, and final verification evidence."
+upstream_artifacts_consumed:
+  T031.4:
+    - artifact: ".github/modernize/rearchitecture/artifacts/T031-backend.md#Remaining Route Gaps"
+      used_for: "Identified the eight admin-vendor method/path gaps and route coverage requirement."
+    - artifact: ".github/modernize/rearchitecture/artifacts/T022-backend.md#Mounted T022 Route Coverage"
+      used_for: "Followed existing admin operation registration and authorization conventions."
+    - artifact: ".github/modernize/rearchitecture/artifacts/checkpoints/T031-mounted-routes.yaml#routes"
+      used_for: "Mapped each Express source path to its registered Go path."
+    - artifact: ".github/modernize/rearchitecture/artifacts/plan.md#T021, #T022, #T031"
+      used_for: "Followed task ownership, route behavior, and parity gates."
+    - artifact: ".github/modernize/rearchitecture/artifacts/spec.md#REQ-001, #REQ-002, #REQ-003, #REQ-006, #REQ-011, #REQ-012"
+      used_for: "Preserved route surface, response/auth expectations, admin workflows, clients, and Express fallback."
+evidence_mapping:
+  T031.4:
+    - upstream: "T031-backend.md#Remaining Route Gaps and T031-mounted-routes.yaml#routes"
+      output: "backend-go/internal/admin/products.go#RegisterRoutes"
+      evidence: "All eight paths are mounted; refreshed manifest reports 143 unique registered pairs and zero uncovered pairs."
+    - upstream: "T022-backend.md#Mounted T022 Route Coverage and spec.md#REQ-003"
+      output: "backend-go/internal/admin/products_test.go#TestAdminProductRoutesRequireAdministrator"
+      evidence: "Anonymous and non-admin callers receive the expected denials on the eight added protected routes."
+    - upstream: "routes/adminVendors.js and controllers/adminProductApprovalController.js#bulkApproveProducts"
+      output: "backend-go/internal/admin/products.go#bulkApproveProducts"
+      evidence: "SQL-mocked tests verify transactional approvals, quota limits, and error responses."
+    - upstream: "routes/adminRoutes.js and controllers/adminProductController.js#createOrSelectVendor, getAllVendors, getVendorDetails, getProductsByVendor"
+      output: "backend-go/internal/admin/products.go#vendor helper handlers"
+      evidence: "SQL-mocked HTTP tests verify vendor select/create, active list, details, and product reads."
+source_references:
+  T031.4:
+    source_files:
+      - file: "routes/adminVendors.js"
+        methods_read: ["getPendingProducts", "approveProduct", "rejectProduct", "bulkApproveProducts"]
+      - file: "routes/adminRoutes.js"
+        methods_read: ["createOrSelectVendor", "getAllVendors", "getVendorDetails", "getProductsByVendor"]
+      - file: "controllers/adminProductApprovalController.js"
+        methods_read: ["getPendingProducts", "approveProduct", "rejectProduct", "bulkApproveProducts"]
+      - file: "controllers/adminProductController.js"
+        methods_read: ["createOrSelectVendor", "getAllVendors", "getVendorDetails", "getProductsByVendor"]
+    notes: "Preserved success, missing-record, validation, vendor-limit, database-error, and unsupported-media branches from the source contracts. Vendor-specific company-logo uploads remain explicitly unavailable pending media-provider contract support; product bulk approval retains vendor quota checks and transaction boundaries."
+traceability:
+  - requirement: "REQ-001"
+    plan_item: "8.1"
+    task: "T031.4"
+    files: ["backend-go/internal/admin/products.go", "backend-go/internal/admin/products_test.go"]
+    source_files: ["routes/adminVendors.js", "routes/adminRoutes.js"]
+    status: "completed"
+  - requirement: "REQ-002"
+    plan_item: "8.1"
+    task: "T031.4"
+    files: ["backend-go/internal/admin/products.go", "backend-go/internal/admin/products_test.go"]
+    source_files: ["controllers/adminProductApprovalController.js", "controllers/adminProductController.js"]
+    status: "completed"
+  - requirement: "REQ-003"
+    plan_item: "8.1"
+    task: "T031.4"
+    files: ["backend-go/internal/admin/products.go", "backend-go/internal/admin/products_test.go"]
+    source_files: ["routes/adminVendors.js", "routes/adminRoutes.js"]
+    status: "completed"
+  - requirement: "REQ-006"
+    plan_item: "8.1"
+    task: "T031.4"
+    files: ["backend-go/internal/admin/products.go", "backend-go/internal/admin/products_test.go"]
+    source_files: ["controllers/adminProductApprovalController.js", "controllers/adminProductController.js"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - "T031's independent all-route assertion is not yet recorded; the manifest now reports 143 registered unique pairs and zero route gaps."
+  - "T016, T017 media completion, T020, T024, T028-T030.1, and T032-T034 remain independent plan work."
+  - "T034 cutover documentation remains gated; Express stays the default/fallback."
+test_results:
+  T031.4:
+    command: "cd backend-go && go test -json -race -count=1 ./internal/admin -run 'TestProductRoutesCoverMountedAdminProductOperations|TestAdminProductRoutesRequireAdministrator|TestAdminVendorProductApprovalAliasesPreserveContracts|TestAdminVendorHelperRoutesPreserveContracts|TestAdminVendorBulkApproveValidatesLimitsAndCommitsAtomically'"
+    passed: 8
+    failed: 0
+    skipped: 0
+    failures: []
+  full_admin:
+    command: "cd backend-go && go test -json -race -count=1 ./internal/admin"
+    passed: 58
+    failed: 0
+    skipped: 0
+    failures: []
+  full_module:
+    command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+    passed: 216
+    failed: 0
+    skipped: 11
+    failures: []
+  build:
+    command: "cd backend-go && go build ./..."
+    passed: true
+  vet:
+    command: "cd backend-go && go vet ./..."
+    passed: true

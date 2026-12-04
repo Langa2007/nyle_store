@@ -29,6 +29,25 @@ func (s *Service) UserAuth(next http.Handler) http.Handler {
 	})
 }
 
+// LocationAuth mirrors the legacy location router's general JWT middleware:
+// it accepts the adminAccessToken cookie or a bearer token without requiring
+// an administrator role.
+func (s *Service) LocationAuth(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw := cookieOrBearer(r, "adminAccessToken", true)
+		if raw == "" {
+			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "No token provided"})
+			return
+		}
+		claims, err := parseToken(raw, s.cfg.JWTSecret)
+		if err != nil {
+			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Invalid or expired token"})
+			return
+		}
+		next.ServeHTTP(w, withClaims(r, claims))
+	})
+}
+
 func (s *Service) Authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		raw := cookieOrBearer(r, "adminAccessToken", true)
@@ -151,6 +170,42 @@ func (s *Service) verifyAdminToken(w http.ResponseWriter, r *http.Request) {
 func ClaimsFromRequest(r *http.Request) (jwt.MapClaims, bool) {
 	claims, ok := r.Context().Value(claimsContextKey{}).(jwt.MapClaims)
 	return claims, ok
+}
+
+// UserIDFromRequest returns the authenticated user id when a token claim has
+// one, normalized for database/sql. Falsey claims are treated as absent to
+// preserve the source controllers' user_id fallback behavior.
+func UserIDFromRequest(r *http.Request) (any, bool) {
+	claims, ok := ClaimsFromRequest(r)
+	if !ok {
+		return nil, false
+	}
+	id, ok := tokenID(claims)
+	if !ok {
+		return nil, false
+	}
+	id = sqlID(id)
+	switch value := id.(type) {
+	case nil:
+		return nil, false
+	case string:
+		if strings.TrimSpace(value) == "" {
+			return nil, false
+		}
+	case int:
+		if value == 0 {
+			return nil, false
+		}
+	case int64:
+		if value == 0 {
+			return nil, false
+		}
+	case float64:
+		if value == 0 {
+			return nil, false
+		}
+	}
+	return id, true
 }
 
 func cookieOrBearer(r *http.Request, cookieName string, adminHeader bool) string {

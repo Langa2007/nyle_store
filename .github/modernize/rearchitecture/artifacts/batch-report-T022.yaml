@@ -1,0 +1,91 @@
+batch_id: "T022"
+completed_tasks: ["T022"]
+blocked_tasks: []
+files_changed:
+  T022:
+    - file: "backend-go/internal/admin/operations_test.go"
+      change_type: "modified"
+      description: "Adds successful HTTP/SQL contract coverage for vendor approval/rejection method aliases and the public category-list endpoint."
+    - file: ".github/modernize/rearchitecture/artifacts/T022-backend.md"
+      change_type: "modified"
+      description: "Refreshes focused/full test evidence and records endpoint-script discovery and parity limitations."
+    - file: ".github/modernize/rearchitecture/artifacts/checkpoints/tasks-to-impl.yaml"
+      change_type: "modified"
+      description: "Refreshes T022 focused and full Go verification counts."
+    - file: ".github/modernize/rearchitecture/team/backend/log.md"
+      change_type: "modified"
+      description: "Records T022 verification discoveries and reusable testing notes."
+upstream_artifacts_consumed:
+  T022:
+    - artifact: ".github/modernize/rearchitecture/artifacts/T031.4-backend.md#Mounted Route Coverage"
+      used_for: "Confirmed the adjacent admin-vendor route follow-up and admin authorization/registrar conventions."
+    - artifact: ".github/modernize/rearchitecture/artifacts/T022-backend.md#Mounted T022 Route Coverage"
+      used_for: "Confirmed T022's mounted operation inventory and public category-list contract."
+    - artifact: ".github/modernize/rearchitecture/artifacts/plan.md#T022"
+      used_for: "Confirmed task scope, source routers/controllers, and parity constraints."
+    - artifact: ".github/modernize/rearchitecture/artifacts/spec.md#REQ-002, REQ-003, REQ-006, REQ-009, REQ-011, REQ-012"
+      used_for: "Preserved API behavior, admin access boundaries, schema/client compatibility, and Express fallback."
+evidence_mapping:
+  T022:
+    - upstream: "T022-backend.md#Mounted T022 Route Coverage and T031.4-backend.md#Mounted Route Coverage"
+      output: "backend-go/internal/admin/operations.go#RegisterRoutes and operations_test.go#TestManagementRoutesAreMountedAndAdminProtected"
+      evidence: "All 23 source declarations map to 22 unique method/path pairs; composed-handler tests verify route mounting and protected-operation authorization."
+    - upstream: "plan.md#T022 and spec.md#REQ-002, REQ-003, REQ-006"
+      output: "backend-go/internal/admin/operations_test.go#TestVendorApprovalAliasesAndPublicCategoryListReturnSuccess"
+      evidence: "Successful SQL-backed HTTP responses cover the PUT-approve alias, PATCH-reject alias, and intentionally public category-list endpoint."
+    - upstream: "T031-mounted-routes.yaml#counts"
+      output: "artifacts/T022-backend.md#Test Results"
+      evidence: "Global mounted manifest shows 143/143 unique pairs registered, 0 uncovered; the independent T031 assertion remains pending."
+source_references:
+  T022:
+    source_files:
+      - file: "routes/adminVendors.js"
+        methods_read: ["vendor management route declarations"]
+      - file: "routes/adminRoutes.js"
+        methods_read: ["user, vendor, category, order, and hero-slide route declarations"]
+    notes: "Express remains default/fallback. No cutover documentation was changed."
+traceability:
+  - requirement: "REQ-002"
+    plan_item: "5.1"
+    task: "T022"
+    files: ["backend-go/internal/admin/operations.go", "backend-go/internal/admin/operations_test.go"]
+    source_files: ["routes/adminVendors.js", "routes/adminRoutes.js"]
+    status: "completed"
+  - requirement: "REQ-003"
+    plan_item: "5.1"
+    task: "T022"
+    files: ["backend-go/internal/admin/operations.go", "backend-go/internal/admin/operations_test.go"]
+    source_files: ["routes/adminVendors.js", "routes/adminRoutes.js"]
+    status: "completed"
+  - requirement: "REQ-006"
+    plan_item: "5.1"
+    task: "T022"
+    files: ["backend-go/internal/admin/operations.go", "backend-go/internal/admin/operations_test.go"]
+    source_files: ["routes/adminVendors.js", "routes/adminRoutes.js"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - "No api-test.sh, api-check.sh, smoke.sh, health-check.sh, or test-api.sh exists at the repository root; mounted handler responses were verified through composed-handler httptest requests with SQL mocks."
+  - "The full migration request is not complete in this T022 assignment. Plan tasks T016, T020, T024, T029, T030, T030.1, T031, T032, T033, T033.1, and T034 remain pending; T031 must record its independent all-route assertion, while the manifest currently has zero uncovered route pairs."
+  - "PostgreSQL-backed tests were skipped because NYLE_TEST_DATABASE_URL was unset. No startup or Express-versus-Go parity workflows were run; keep Express as default/fallback and T034 gated."
+  - "No .env or secret files/values were read, printed, copied, or altered."
+test_results:
+  focused_admin:
+    command: "cd backend-go && go test -json -race -count=1 ./internal/admin"
+    passed: 59
+    failed: 0
+    skipped: 0
+    failures: []
+  full_module:
+    command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+    passed: 217
+    failed: 0
+    skipped: 11
+    failures: []
+  build:
+    command: "cd backend-go && go build ./..."
+    passed: true
+  vet:
+    command: "cd backend-go && go vet ./..."
+    passed: true

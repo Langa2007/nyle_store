@@ -1,0 +1,113 @@
+batch_id: "T038"
+completed_tasks: ["T038"]
+blocked_tasks: []
+files_changed:
+  T038:
+    - file: "backend-go/internal/admin/operations.go"
+      change_type: "modified"
+      description: "Adds the admin-protected user detail route using the existing user profile field set."
+    - file: "backend-go/internal/admin/operations_test.go"
+      change_type: "modified"
+      description: "Covers user detail authorization, success response, and missing-user behavior."
+    - file: "backend-go/internal/vendor/service.go"
+      change_type: "modified"
+      description: "Wires application, vendor profile, and admin vendor-list routes with their required authentication and limiters."
+    - file: "backend-go/internal/vendor/legacy_routes.go"
+      change_type: "added"
+      description: "Implements legacy vendor application, profile, and safe admin-list response behavior."
+    - file: "backend-go/internal/vendor/legacy_routes_test.go"
+      change_type: "added"
+      description: "Tests application creation, profile retrieval, admin-only listing, and limiter wiring."
+    - file: "backend-go/cmd/api/main.go"
+      change_type: "modified"
+      description: "Injects vendor application limiter and admin authentication into the vendor service."
+    - file: "backend-go/internal/vendor/products_test.go"
+      change_type: "modified"
+      description: "Updates the service test factory to provide mandatory admin authentication."
+    - file: "README.md"
+      change_type: "modified"
+      description: "Documents newly implemented legacy module routes while preserving Express as default."
+    - file: ".github/modernize/rearchitecture/artifacts/plan.md"
+      change_type: "modified"
+      description: "Records explicit all-route-module scope and completed T038."
+    - file: ".github/modernize/rearchitecture/artifacts/T038-backend.md"
+      change_type: "added"
+      description: "Documents route coverage, schema mappings, overlap handling, and verification."
+    - file: ".github/modernize/rearchitecture/artifacts/checkpoints/tasks-to-impl.yaml"
+      change_type: "modified"
+      description: "Records T038 implementation and verification evidence."
+    - file: ".github/modernize/rearchitecture/artifacts/checkpoints/T038-unmounted-routes.yaml"
+      change_type: "added"
+      description: "Maps all eight declarations from the two previously unmounted modules and records overlap handling."
+upstream_artifacts_consumed:
+  T038:
+    - artifact: ".github/modernize/rearchitecture/artifacts/plan.md#Previously Unmounted Route Modules"
+      used_for: "Confirmed explicit scope expansion to include routes/admin.js and routes/vendors.js."
+    - artifact: "routes/admin.js and routes/vendors.js"
+      used_for: "Mapped unique route paths and middleware contracts."
+    - artifact: "controllers/adminController.js and controllers/vendorController.js"
+      used_for: "Followed source response shapes and identified route overlaps."
+evidence_mapping:
+  T038:
+    - upstream: "routes/admin.js and models/usersModel.js#getUserById"
+      output: "backend-go/internal/admin/operations.go#getUserByID"
+      evidence: "SQL-mocked tests verify profile response, authorization, and 404 for absent user."
+    - upstream: "routes/vendors.js and controllers/vendorController.js#createVendor, myVendor, getAllVendors"
+      output: "backend-go/internal/vendor/legacy_routes.go"
+      evidence: "SQL-mocked tests cover vendor creation, authenticated profile lookup, admin listing, and limiter invocation."
+    - upstream: "routes/vendorRoutes.js"
+      output: "backend-go/internal/vendor/approval.go"
+      evidence: "Shared approval/rejection URLs retain their active mounted-route implementation; existing tests cover those contracts."
+source_references:
+  T038:
+    source_files:
+      - file: "routes/admin.js"
+        methods_read: ["GET /users", "GET /users/:id", "DELETE /users/:id"]
+      - file: "routes/vendors.js"
+        methods_read: ["POST /apply", "GET /me", "GET /", "PUT /:id/approve", "PUT /:id/reject"]
+      - file: "controllers/adminController.js"
+        methods_read: ["getAllUsers", "deleteUser"]
+      - file: "controllers/vendorController.js"
+        methods_read: ["createVendor", "myVendor", "getAllVendors", "approveVendor", "rejectVendor"]
+    notes: "Admin getUserById is not exported by adminController.js; its model-level SELECT shape was used. Legacy vendor name columns are mapped to the current legal_name/company_name schema. Password and authentication-token columns are excluded from profile/list output."
+traceability:
+  - requirement: "REQ-001"
+    plan_item: "8.1"
+    task: "T038"
+    files: ["backend-go/internal/admin/operations.go", "backend-go/internal/vendor/legacy_routes.go"]
+    source_files: ["routes/admin.js", "routes/vendors.js"]
+    status: "completed"
+  - requirement: "REQ-003"
+    plan_item: "8.1"
+    task: "T038"
+    files: ["backend-go/internal/admin/operations_test.go", "backend-go/internal/vendor/legacy_routes_test.go"]
+    source_files: ["routes/admin.js", "routes/vendors.js"]
+    status: "completed"
+test_results:
+  focused:
+    command: "cd backend-go && go test -race -count=1 ./internal/admin ./internal/vendor"
+    passed_packages: 2
+    failed: 0
+    skipped: 0
+  full_with_postgres:
+    command: "cd backend-go && NYLE_TEST_DATABASE_URL='postgres://nyle_test@127.0.0.1:55432/nyle_test?sslmode=disable' go test -race ./... -count=1"
+    passed_packages: 12
+    failed: 0
+    skipped: 0
+  build:
+    command: "cd backend-go && go build ./..."
+    passed: true
+  vet:
+    command: "cd backend-go && go vet ./..."
+    passed: true
+  live_probes:
+    - "GET /api -> 200"
+    - "GET /api/admin/users/1 without credentials -> 401"
+    - "GET /api/vendors/ without credentials -> 401"
+    - "GET /api/vendors/me without credentials -> 401"
+    - "POST /api/vendors/apply with a valid test application -> 201"
+protocol_violation: false
+errors: []
+warnings:
+  - "The approval/rejection paths overlap the active mounted router and retain its response contract rather than the second unmounted controller's distinct payload."
+  - "T031 route manifest parity, T032-T034 contract/workflow/cutover gates remain pending; Express remains default."

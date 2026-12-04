@@ -1,0 +1,93 @@
+batch_id: "T026"
+completed_tasks: ["T026"]
+blocked_tasks: []
+files_changed:
+  T026:
+    - file: "backend-go/internal/publiccontent/publiccontent.go"
+      change_type: "created"
+      description: "Adds newsletter subscription/admin/send and public active-hero routes, additive schema setup, and default-slide seeding."
+    - file: "backend-go/internal/publiccontent/publiccontent_test.go"
+      change_type: "created"
+      description: "Tests route registration, email validation/idempotency, protected subscriber access, public hero behavior, schema seeding, and announcement delivery outcomes."
+    - file: "backend-go/cmd/api/main.go"
+      change_type: "modified"
+      description: "Initializes public content tables and registers newsletter/hero handlers with auth and route-specific limiters; location routes remain provided by T014."
+    - file: ".github/modernize/rearchitecture/artifacts/checkpoints/tasks-to-impl.yaml"
+      change_type: "modified"
+      description: "Marks T026 completed with route, requirement, and test evidence."
+    - file: ".github/modernize/rearchitecture/artifacts/plan.md"
+      change_type: "modified"
+      description: "Marks T026 complete after focused and full verification passed."
+upstream_artifacts_consumed:
+  T026:
+    - artifact: ".github/modernize/rearchitecture/artifacts/plan.md"
+      used_for: "T026 route scope and source references."
+    - artifact: ".github/modernize/rearchitecture/artifacts/spec.md"
+      used_for: "REQ-002, REQ-007, and REQ-011 compatibility behavior."
+    - artifact: ".github/modernize/rearchitecture/artifacts/data-model.md"
+      used_for: "Hero table persistence and non-destructive schema constraints."
+    - artifact: ".github/modernize/rearchitecture/artifacts/T014-backend.md"
+      used_for: "Existing location route implementation/test evidence; avoided duplicate route registration."
+evidence_mapping:
+  T026:
+    - upstream: "plan.md#T026 + newsletterRoutes.js"
+      output: "backend-go/internal/publiccontent/publiccontent.go"
+      evidence: "All three newsletter route patterns and response contracts pass focused SQL-mock tests."
+    - upstream: "heroRoutes.js + adminHeroController.js#getActiveSlides"
+      output: "backend-go/internal/publiccontent/publiccontent.go"
+      evidence: "Public active-slide route is mounted through platform.NewHandler and returns mocked active slides."
+    - upstream: "T014-backend.md#Route Coverage"
+      output: "backend-go/internal/locations/service.go"
+      evidence: "All three location endpoints are already mounted and pass T014's platform-handler contract tests."
+source_references:
+  T026:
+    source_files:
+      - file: "routes/newsletterRoutes.js"
+        methods_read: ["POST /subscribe", "GET /subscribers", "POST /send"]
+      - file: "controllers/newsletterController.js"
+        methods_read: ["subscribeNewsletter", "getSubscribers", "sendAnnouncement"]
+      - file: "routes/heroRoutes.js"
+        methods_read: ["GET /active"]
+      - file: "controllers/adminHeroController.js"
+        methods_read: ["getActiveSlides"]
+      - file: "models/heroSlideModel.js"
+        methods_read: ["defaultHeroSlides", "createHeroSlideTable", "getAllHeroSlides"]
+    notes: "Location handlers/routes were consumed from the already-mounted T014 implementation."
+traceability:
+  - requirement: "REQ-002"
+    plan_item: "6.1"
+    task: "T026"
+    files: ["backend-go/internal/publiccontent/publiccontent.go", "backend-go/internal/publiccontent/publiccontent_test.go"]
+    source_files: ["routes/newsletterRoutes.js", "controllers/newsletterController.js", "routes/heroRoutes.js", "controllers/adminHeroController.js"]
+    status: "completed"
+  - requirement: "REQ-007"
+    plan_item: "6.1"
+    task: "T026"
+    files: ["backend-go/internal/publiccontent/publiccontent.go"]
+    source_files: ["routes/heroRoutes.js", "models/heroSlideModel.js"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: "MEDIUM"
+    message: "T031's 144-route manifest remains pending, so repository-wide missing route paths are not yet enumerated."
+test_results:
+  T026:
+    command: "cd backend-go && go test ./..."
+    passed: 85
+    failed: 0
+    skipped: 5
+    failures: []
+    additional_checks:
+      - command: "cd backend-go/internal/publiccontent && go test -race -count=1 publiccontent.go support.go publiccontent_test.go"
+        passed: 9
+        failed: 0
+        skipped: 0
+      - command: "cd backend-go/internal/locations && go test -race -count=1"
+        passed: 2
+        failed: 0
+        skipped: 0
+      - command: "cd backend-go && go build ./..."
+        passed: true
+      - command: "cd backend-go && go vet ./..."
+        passed: true

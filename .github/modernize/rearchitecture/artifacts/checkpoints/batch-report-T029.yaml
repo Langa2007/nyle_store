@@ -1,0 +1,133 @@
+batch_id: "T029"
+completed_tasks: ["T029"]
+blocked_tasks: []
+files_changed:
+  T029:
+    - file: "backend-go/internal/integrations/email_queue.go"
+      change_type: "created"
+      description: "Adds a BullMQ-compatible emailQueue producer, Redis worker, provider delivery, retry/backoff, and lifecycle management."
+    - file: "backend-go/internal/integrations/email_queue_admin.go"
+      change_type: "created"
+      description: "Adds the admin-authorized /admin/queues dashboard and queue status/pause/resume/retry/remove handlers."
+    - file: "backend-go/internal/integrations/email_queue_test.go"
+      change_type: "created"
+      description: "Exercises real Redis enqueue/worker behavior, Node BullMQ interoperability, retries, mounted queue endpoints, and admin controls."
+    - file: "backend-go/cmd/api/main.go"
+      change_type: "modified"
+      description: "Starts the Redis worker, injects queue-backed email delivery, and composes the queue route registrar."
+    - file: "backend-go/go.mod"
+      change_type: "modified"
+      description: "Adds official BullMQ Go SDK and go-redis; module minimum is Go 1.26."
+    - file: "backend-go/go.sum"
+      change_type: "modified"
+      description: "Records checksums for BullMQ Go SDK and transitive Redis dependencies."
+    - file: "backend-go/INTEGRATIONS.md"
+      change_type: "modified"
+      description: "Documents queue provider, runtime, retry/retention, route authorization, and Redis payload sensitivity."
+    - file: ".github/modernize/rearchitecture/artifacts/plan.md"
+      change_type: "modified"
+      description: "Marks T029 complete and records its implementation scope."
+    - file: ".github/modernize/rearchitecture/artifacts/T029-backend.md"
+      change_type: "created"
+      description: "Task report/index with implementation, route coverage, verification, and remaining-plan status."
+    - file: ".github/modernize/rearchitecture/artifacts/checkpoints/tasks-to-impl.yaml"
+      change_type: "modified"
+      description: "Adds T029 traceability and verification, updates totals, and removes T029 from pending tasks."
+    - file: ".github/modernize/rearchitecture/artifacts/checkpoints/T029-queue-routes.yaml"
+      change_type: "created"
+      description: "Lists every implemented queue UI/API route and its test evidence."
+    - file: ".github/modernize/rearchitecture/artifacts/checkpoints/batch-report-T029.yaml"
+      change_type: "created"
+      description: "Structured implementation report for T029."
+    - file: ".github/modernize/rearchitecture/team/backend/log.md"
+      change_type: "modified"
+      description: "Appends T029 implementation discoveries and consumed learnings."
+    - file: ".github/modernize/rearchitecture/learnings/backend/bullmq-email-queue.md"
+      change_type: "created"
+      description: "Records BullMQ interoperability, email queue retention, and admin dashboard guidance."
+upstream_artifacts_consumed:
+  T029:
+    - artifact: ".github/modernize/rearchitecture/artifacts/T028-backend.md"
+      used_for: "Reused the configured shared Resend sender boundary and provider-injection semantics."
+    - artifact: ".github/modernize/rearchitecture/artifacts/plan.md#T029"
+      used_for: "Defined the queue source behavior and /admin/queues implementation scope."
+    - artifact: ".github/modernize/rearchitecture/artifacts/T031-backend.md#Status"
+      used_for: "Kept queue UI routes separate from the 144 Express API declaration count."
+    - artifact: ".github/modernize/rearchitecture/artifacts/checkpoints/T031-mounted-routes.yaml#counts"
+      used_for: "Preserved the existing 144-declaration / 143-unique-pair route baseline."
+evidence_mapping:
+  T029:
+    - upstream: ".github/modernize/rearchitecture/artifacts/T028-backend.md#Email Delivery"
+      output: "backend-go/internal/integrations/email_queue.go; backend-go/cmd/api/main.go"
+      evidence: "Existing email workflows enqueue through the shared Resend provider boundary; the real Redis test verifies worker retries and provider delivery."
+    - upstream: ".github/modernize/rearchitecture/artifacts/plan.md#T029"
+      output: ".github/modernize/rearchitecture/artifacts/checkpoints/T029-queue-routes.yaml"
+      evidence: "All seven dashboard/API paths are registered and tested through the composed Go HTTP handler."
+    - upstream: ".github/modernize/rearchitecture/artifacts/T031-backend.md#Status"
+      output: ".github/modernize/rearchitecture/artifacts/checkpoints/T029-queue-routes.yaml"
+      evidence: "Bull Board's generated operational UI routes are documented separately and do not alter the 143 unique API method/path count."
+source_references:
+  T029:
+    source_files:
+      - file: "services/emailQueue.js"
+        methods_read: ["BullMQ emailQueue producer", "emailQueue worker processor", "failed job event"]
+      - file: "index.js"
+        methods_read: ["Bull Board base path setup", "emailQueue registration", "Express router mount"]
+    branches_preserved: 2
+    validations_preserved: 3
+    error_paths_preserved: 3
+    side_effects_preserved: 1
+    notes: "The Go worker accepts legacy to/subject/html payloads, uses the T028 configured Resend sender, and performs retries. Queue UI authorization is stricter than the Express mount and is called out for T032 reconciliation."
+traceability:
+  - requirement: "REQ-008"
+    plan_item: "7.1"
+    task: "T029"
+    files:
+      - "backend-go/internal/integrations/email_queue.go"
+      - "backend-go/internal/integrations/email_queue_admin.go"
+      - "backend-go/cmd/api/main.go"
+    source_files:
+      - "services/emailQueue.js"
+      - "index.js"
+    status: "completed"
+  - requirement: "REQ-010"
+    plan_item: "7.1"
+    task: "T029"
+    files:
+      - "backend-go/internal/integrations/email_queue_admin.go"
+      - "backend-go/cmd/api/main.go"
+    source_files:
+      - "index.js"
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: "WARNING"
+    message: "The Go queue UI requires VerifyAdmin while the source Express Bull Board mount is unprotected; resolve this documented contract delta during T032 before any cutover."
+  - severity: "INFO"
+    message: "Eleven PostgreSQL-backed tests skipped because NYLE_TEST_DATABASE_URL was unset. No .env file or secret was read, printed, copied, or altered."
+  - severity: "WARNING"
+    message: "The read-only board and current plan/checkpoint disagree on T011, T012, T017, T019, T022, T023, T031, and T031.1/T031.3 status; request coordinator reconciliation. Board remains unmodified."
+test_results:
+  T029:
+    command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+    passed: 220
+    failed: 0
+    skipped: 11
+    failures: []
+additional_verification:
+  focused_tests:
+    command: "cd backend-go && go test -v -race -count=1 ./internal/integrations"
+    passed: 11
+    failed: 0
+    skipped: 0
+    evidence: "Local redis-server; Node BullMQ producer job consumed by Go worker; all queue dashboard/API handlers exercised through platform.NewHandler."
+  build:
+    command: "cd backend-go && go build ./..."
+    passed: true
+  vet:
+    command: "cd backend-go && go vet ./..."
+    passed: true
+  formatting:
+    command: "git diff --check"
+    passed: true

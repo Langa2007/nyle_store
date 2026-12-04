@@ -1,0 +1,148 @@
+batch_id: "T028"
+completed_tasks: ["T028"]
+blocked_tasks: []
+files_changed:
+  T028:
+    - file: "backend-go/internal/integrations/media.go"
+      change_type: "created"
+      description: "Cloudinary-compatible Upload API adapter and multipart image validation."
+    - file: "backend-go/internal/integrations/media_test.go"
+      change_type: "created"
+      description: "Local HTTP-server tests for upload requests, validation, and provider responses."
+    - file: "backend-go/internal/auth/email.go"
+      change_type: "modified"
+      description: "Allow injected Resend endpoint for deterministic provider tests."
+    - file: "backend-go/internal/auth/email_test.go"
+      change_type: "created"
+      description: "Resend request, authentication, and error-path tests."
+    - file: "backend-go/internal/config/config.go"
+      change_type: "modified"
+      description: "Load Cloudinary provider configuration without logging credentials."
+    - file: "backend-go/internal/config/config_test.go"
+      change_type: "modified"
+      description: "Cover media provider configuration behavior."
+    - file: "backend-go/cmd/api/main.go"
+      change_type: "modified"
+      description: "Construct and inject shared media and Resend providers."
+    - file: "backend-go/internal/admin/products.go"
+      change_type: "modified"
+      description: "Wire image uploads and best-effort status notifications."
+    - file: "backend-go/internal/admin/products_test.go"
+      change_type: "modified"
+      description: "Exercise admin multipart uploads and status-email behavior."
+    - file: "backend-go/internal/admin/operations.go"
+      change_type: "modified"
+      description: "Wire category and hero-slide image uploads."
+    - file: "backend-go/internal/admin/operations_test.go"
+      change_type: "modified"
+      description: "Exercise mounted category and hero multipart handlers."
+    - file: "backend-go/internal/admin/email_test.go"
+      change_type: "created"
+      description: "Verify approval notification behavior and HTML escaping."
+    - file: "backend-go/internal/vendor/service.go"
+      change_type: "modified"
+      description: "Inject shared media uploader into vendor service."
+    - file: "backend-go/internal/vendor/products.go"
+      change_type: "modified"
+      description: "Upload vendor main/gallery images and persist secure URLs."
+    - file: "backend-go/internal/vendor/products_test.go"
+      change_type: "modified"
+      description: "Exercise vendor multipart upload mapping."
+    - file: "backend-go/INTEGRATIONS.md"
+      change_type: "created"
+      description: "Document provider configuration, media constraints, and upload fields."
+    - file: ".github/modernize/rearchitecture/artifacts/plan.md"
+      change_type: "modified"
+      description: "Record T017/T019/T021/T022/T028 completion and T031.4 provider support."
+    - file: ".github/modernize/rearchitecture/artifacts/checkpoints/tasks-to-impl.yaml"
+      change_type: "modified"
+      description: "Reconcile completed T017/T019/T028, pending tasks, and route audit evidence."
+    - file: ".github/modernize/rearchitecture/artifacts/T028-backend.md"
+      change_type: "created"
+      description: "Task report with provider behavior, evidence mapping, and test results."
+    - file: ".github/modernize/rearchitecture/artifacts/T017-backend.md"
+      change_type: "modified"
+      description: "Reconcile vendor media support and completion evidence."
+    - file: ".github/modernize/rearchitecture/artifacts/T021-backend.md"
+      change_type: "modified"
+      description: "Reconcile admin product media/email integration status."
+    - file: ".github/modernize/rearchitecture/artifacts/T022-backend.md"
+      change_type: "modified"
+      description: "Reconcile admin category/hero uploads and route-coverage reference."
+    - file: ".github/modernize/rearchitecture/artifacts/T031.1-backend.md"
+      change_type: "modified"
+      description: "Refresh route counts and current pending-task snapshot."
+    - file: ".github/modernize/rearchitecture/artifacts/T031.2-backend.md"
+      change_type: "modified"
+      description: "Reconcile T017 media dependency status."
+    - file: ".github/modernize/rearchitecture/artifacts/T031.3-backend.md"
+      change_type: "modified"
+      description: "Correct superseded global route-gap snapshot."
+    - file: ".github/modernize/rearchitecture/artifacts/T031.4-backend.md"
+      change_type: "modified"
+      description: "Reconcile company-logo upload support and pending dependencies."
+    - file: ".github/modernize/rearchitecture/team/backend/log.md"
+      change_type: "modified"
+      description: "Append T028 implementation history and troubleshooting note."
+    - file: ".github/modernize/rearchitecture/learnings/backend/cloudinary-resend-provider-boundary.md"
+      change_type: "created"
+      description: "Document the injected provider boundary and test convention."
+upstream_artifacts_consumed:
+  T028:
+    - artifact: ".github/modernize/rearchitecture/artifacts/T018-backend.md"
+      used_for: "Shared injected auth.EmailSender boundary and configured email semantics."
+    - artifact: ".github/modernize/rearchitecture/artifacts/plan.md#T017, #T021, #T022, #T028"
+      used_for: "Vendor/admin media and configured email scope."
+    - artifact: ".github/modernize/rearchitecture/artifacts/T031-backend.md#Status"
+      used_for: "Distinguish current route registration evidence from pending parity gates."
+evidence_mapping:
+  T028:
+    - upstream: ".github/modernize/rearchitecture/artifacts/T018-backend.md#Result"
+      output: "backend-go/cmd/api/main.go; backend-go/internal/auth/email.go"
+      evidence: "Focused Resend tests and injected sender use across existing email workflows."
+    - upstream: ".github/modernize/rearchitecture/artifacts/plan.md#T028"
+      output: "backend-go/internal/integrations/media.go; backend-go/internal/admin; backend-go/internal/vendor"
+      evidence: "Focused mounted multipart handler tests and local provider doubles."
+    - upstream: ".github/modernize/rearchitecture/artifacts/T031-backend.md#Status"
+      output: ".github/modernize/rearchitecture/artifacts/checkpoints/T031-mounted-routes.yaml"
+      evidence: "143 unique pairs registered; independent route assertion/parity remains pending."
+traceability:
+  - requirement: "REQ-008"
+    plan_item: "7.1"
+    task: "T028"
+    files:
+      - "backend-go/internal/integrations/media.go"
+      - "backend-go/internal/auth/email.go"
+      - "backend-go/cmd/api/main.go"
+    source_files:
+      - "middleware/upload.js"
+      - "config/cloudinary.js"
+      - "services/emailService.js"
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: "INFO"
+    message: "No live Cloudinary, Resend, or PostgreSQL service was contacted; provider behavior was verified with local HTTP servers, injected doubles, and mounted-handler tests. Express remains the default/fallback."
+test_results:
+  T028:
+    command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+    passed: 216
+    failed: 0
+    skipped: 11
+    failures: []
+additional_verification:
+  focused_tests:
+    command: "cd backend-go && go test -json -race -count=1 ./internal/integrations ./internal/auth ./internal/admin ./internal/vendor ./internal/config"
+    passed: 143
+    failed: 0
+    skipped: 5
+  build:
+    command: "cd backend-go && go build ./..."
+    passed: true
+  vet:
+    command: "cd backend-go && go vet ./..."
+    passed: true
+  formatting:
+    command: "git diff --check"
+    passed: true

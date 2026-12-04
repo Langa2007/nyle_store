@@ -1,0 +1,146 @@
+batch_id: "T031.1"
+completed_tasks: ["T031.1", "T011"]
+blocked_tasks:
+  - task_id: "T031"
+    reason: "T031.4 has closed the eight admin-vendor gaps and the current manifest records 143/143 unique pairs registered; T031 still needs its independent all-route assertion and parity/runtime gates."
+    required_task_ids: ["T031.2", "T031.3", "T031.4"]
+files_changed:
+  T031.1:
+    - file: "backend-go/internal/commerce/catalog.go"
+      change_type: "created"
+      description: "Implements approved product list/detail, filtered search, and public categories with product counts."
+    - file: "backend-go/internal/commerce/saved_items.go"
+      change_type: "modified"
+      description: "Registers catalog routes in the existing commerce registrar and applies named search/cart middleware options."
+    - file: "backend-go/internal/commerce/catalog_test.go"
+      change_type: "created"
+      description: "Covers mounted catalog HTTP/SQL contracts, filters, slash variants, invalid/missing IDs, error shapes, and limiter wiring."
+    - file: "backend-go/cmd/api/main.go"
+      change_type: "modified"
+      description: "Injects the configured search limiter into the composed commerce service."
+    - file: ".github/modernize/rearchitecture/artifacts/plan.md"
+      change_type: "modified"
+      description: "Marks T011 complete with route and test evidence."
+    - file: ".github/modernize/rearchitecture/artifacts/checkpoints/tasks-to-impl.yaml"
+      change_type: "modified"
+      description: "Moves T011 into completed tasks, updates totals, and records focused/full Go verification."
+    - file: ".github/modernize/rearchitecture/artifacts/T031.1-backend.md"
+      change_type: "created"
+      description: "Records T031.1 outcome, upstream traceability, task status, route coverage, blockers, and test evidence."
+    - file: ".github/modernize/rearchitecture/team/backend/log.md"
+      change_type: "modified"
+      description: "Appends T031.1 discoveries and implementation techniques."
+    - file: ".github/modernize/rearchitecture/learnings/backend/catalog-route-registration.md"
+      change_type: "created"
+      description: "Records the route registrar and named limiter design decision for future backend work."
+    - file: ".github/modernize/rearchitecture/artifacts/batch-report-T031.1.yaml"
+      change_type: "created"
+      description: "Structured implementation batch report."
+upstream_artifacts_consumed:
+  T031.1:
+    - artifact: ".github/modernize/rearchitecture/artifacts/T031-backend.md"
+      used_for: "Identified the four catalog route gaps and blocked route-parity gate."
+    - artifact: ".github/modernize/rearchitecture/artifacts/T031.4-backend.md"
+      used_for: "Confirmed admin-vendor route remediation completed before the catalog route recheck."
+    - artifact: ".github/modernize/rearchitecture/artifacts/checkpoints/T031-mounted-routes.yaml"
+      used_for: "Mounted route declarations, path normalization, and latest recheck statuses."
+    - artifact: ".github/modernize/rearchitecture/artifacts/plan.md#T011"
+      used_for: "Catalog scope and original Express source references."
+    - artifact: ".github/modernize/rearchitecture/artifacts/spec.md#REQ-001, #REQ-002, #REQ-004, #REQ-011"
+      used_for: "Route coverage, response, catalog, and client-compatibility constraints."
+    - artifact: ".github/modernize/rearchitecture/artifacts/checkpoints/tasks-to-impl.yaml#T011, #T031"
+      used_for: "Task state and global parity acceptance gate."
+evidence_mapping:
+  T031.1:
+    - upstream: "T031-backend.md#Remaining Route Gaps + T031-mounted-routes.yaml#routes"
+      output: "backend-go/internal/commerce/catalog.go#RegisterRoutes"
+      evidence: "All four catalog paths are registered by the composed commerce service and exercised over HTTP."
+    - upstream: "plan.md#T011 + spec.md#REQ-002, #REQ-004"
+      output: "backend-go/internal/commerce/catalog.go"
+      evidence: "SQL-mock route tests verify approved status filters, query filters, category counts, vendor details, and error responses."
+    - upstream: "T031-mounted-routes.yaml#normalization"
+      output: "backend-go/internal/commerce/saved_items.go#RegisterRoutes"
+      evidence: "Root/trailing-slash variants are registered and tested."
+    - upstream: "T031.4-backend.md#Mounted Route Coverage, #Test Results"
+      output: "T031-mounted-routes.yaml#catalog_recheck"
+      evidence: "The four catalog pairs remain registered after T031.4; focused composed-handler route tests pass."
+traceability:
+  - requirement: "REQ-001"
+    plan_item: "3.1"
+    task: "T011"
+    files: ["backend-go/internal/commerce/saved_items.go", "backend-go/internal/commerce/catalog_test.go"]
+    status: "completed"
+  - requirement: "REQ-002"
+    plan_item: "3.1"
+    task: "T011"
+    files: ["backend-go/internal/commerce/catalog.go", "backend-go/internal/commerce/catalog_test.go"]
+    source_files: ["routes/products.js", "controllers/productController.js", "controllers/adminCategoryController.js"]
+    status: "completed"
+  - requirement: "REQ-004"
+    plan_item: "3.1"
+    task: "T011"
+    files: ["backend-go/internal/commerce/catalog.go", "backend-go/internal/commerce/catalog_test.go"]
+    source_files: ["controllers/productController.js", "controllers/adminCategoryController.js"]
+    status: "completed"
+  - requirement: "REQ-011"
+    plan_item: "3.1"
+    task: "T011"
+    files: ["backend-go/internal/commerce/catalog_test.go"]
+    status: "completed"
+source_references:
+  T011:
+    source_files:
+      - file: "routes/products.js"
+        methods_read: ["GET /search", "GET /categories", "GET /", "GET /:id"]
+      - file: "controllers/productController.js"
+        methods_read: ["listProducts", "getProductById", "searchAndFilterProducts"]
+      - file: "controllers/adminCategoryController.js"
+        methods_read: ["getAllCategories"]
+    branches_preserved: 5
+    validations_preserved: 1
+    error_paths_preserved: 5
+    side_effects_preserved: 0
+    notes: "The public category route delegates to adminCategoryController.getAllCategories; it is distinct from admin category CRUD."
+protocol_violation: false
+errors: []
+warnings:
+  - severity: "INFO"
+    message: "T031.1 was rechecked after T031.4: all four mounted product catalog pairs remain registered and focused composed-handler tests pass. T031's independent all-route assertion remains pending."
+  - severity: "WARNING"
+    message: "The broader T011-T034 migration is not complete in this T031.1 assignment; see T031.1-backend.md for exact pending tasks and route entries."
+test_results:
+  catalog_recheck:
+    command: "cd backend-go && go test -json -race -count=1 ./internal/commerce -run 'TestCatalogRoutesPreserveMountedReadContracts|TestCatalogListAndCategoryRootSlashRoutesAreMounted|TestCatalogSearchAndListUseSearchLimiter|TestCatalogSearchDatabaseFailureKeepsExpressErrorShape'"
+    passed: 4
+    failed: 0
+    skipped: 0
+    notes: "Four top-level catalog test functions passed through the composed HTTP handler; slash-alias and validation subtests also passed."
+  focused_commerce:
+    command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./internal/commerce"
+    passed: 38
+    failed: 0
+    skipped: 1
+    failures: []
+  focused_build:
+    command: "cd backend-go && go build ./internal/commerce ./cmd/api"
+    passed: true
+  focused_vet:
+    command: "cd backend-go && go vet ./internal/commerce ./cmd/api"
+    passed: true
+  final_full_tests:
+    command: "cd backend-go && env -u NYLE_TEST_DATABASE_URL go test -json -race -count=1 ./..."
+    passed: 227
+    failed: 0
+    skipped: 11
+    failures: []
+    notes: "Rechecked after T031.4; 11 PostgreSQL-backed tests skipped because NYLE_TEST_DATABASE_URL was unset. Two command packages have no test files."
+    notes: "Eleven database-backed tests skipped because NYLE_TEST_DATABASE_URL was unset."
+  final_full_build:
+    command: "cd backend-go && go build ./..."
+    passed: true
+  final_full_vet:
+    command: "cd backend-go && go vet ./..."
+    passed: true
+  diff_check:
+    command: "git diff --check -- task-specific source and artifact paths"
+    passed: true

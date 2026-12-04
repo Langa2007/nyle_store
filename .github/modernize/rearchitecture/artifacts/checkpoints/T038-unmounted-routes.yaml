@@ -1,0 +1,65 @@
+task_id: "T038"
+source: "Previously unmounted route modules named in the explicit all-route-modules scope"
+mount_prefixes:
+  admin: "/api/admin (inferred from the route module's admin API context)"
+  vendors: "/api/vendors (matches the existing vendor route family)"
+counts:
+  source_declarations: 8
+  unique_method_path_pairs: 8
+  already_covered_by_mounted_routes: 4
+  newly_registered_unique_pairs: 4
+routes:
+  - source: "routes/admin.js"
+    method: GET
+    path: "/api/admin/users"
+    go_status: "covered by mounted admin route"
+  - source: "routes/admin.js"
+    method: GET
+    path: "/api/admin/users/:id"
+    go_status: "registered"
+  - source: "routes/admin.js"
+    method: DELETE
+    path: "/api/admin/users/:id"
+    go_status: "covered by mounted admin route"
+  - source: "routes/vendors.js"
+    method: POST
+    path: "/api/vendors/apply"
+    go_status: "registered"
+  - source: "routes/vendors.js"
+    method: GET
+    path: "/api/vendors/me"
+    go_status: "registered"
+  - source: "routes/vendors.js"
+    method: GET
+    path: "/api/vendors/"
+    go_status: "registered as exact root and trailing-slash patterns"
+  - source: "routes/vendors.js"
+    method: PUT
+    path: "/api/vendors/:id/approve"
+    go_status: "covered by mounted vendor approval route"
+  - source: "routes/vendors.js"
+    method: PUT
+    path: "/api/vendors/:id/reject"
+    go_status: "covered by mounted vendor approval route"
+overlap_resolution:
+  - "The duplicate GET /api/admin/users and DELETE /api/admin/users/:id operations reuse the already mounted Go admin handlers."
+  - "The duplicate PUT vendor approval/rejection actions reuse the mounted vendorRoutes contract; no conflicting registrations are added."
+source_contract_notes:
+  - "The admin route imports getUserById from adminController.js, but that export is absent. The matching profile projection is present in models/usersModel.js."
+  - "The current vendors schema uses legal_name/company_name instead of the legacy route's name field; vendor application maps name into both."
+  - "Profile/list handlers select non-secret columns instead of source SELECT * to prevent disclosure of password hashes and authentication tokens."
+verification:
+  focused_tests: "cd backend-go && go test -race -count=1 ./internal/admin ./internal/vendor"
+  full_tests: "cd backend-go && NYLE_TEST_DATABASE_URL='postgres://nyle_test@127.0.0.1:55432/nyle_test?sslmode=disable' go test -race ./... -count=1"
+  build: "cd backend-go && go build ./..."
+  vet: "cd backend-go && go vet ./..."
+  live_probes:
+    - "GET /api -> 200"
+    - "GET /api/admin/users/1 without credentials -> 401"
+    - "GET /api/vendors/ without credentials -> 401"
+    - "GET /api/vendors/me without credentials -> 401"
+    - "POST /api/vendors/apply with valid test input -> 201"
+status:
+  implementation: "complete"
+  global_parity: "pending T031 and T032-T034"
+  default_runtime: "Express"

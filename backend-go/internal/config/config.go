@@ -24,7 +24,12 @@ type Config struct {
 	JWTExpires            string
 	ResendAPIKey          string
 	ResendFromEmail       string
+	CloudinaryCloudName   string
+	CloudinaryAPIKey      string
+	CloudinaryAPISecret   string
+	AdminEmail            string
 	FrontendURL           string
+	SellerFrontendURL     string
 	VendorVerificationTTL time.Duration
 	VendorMagicLinkTTL    time.Duration
 	VendorLoginOTPTTL     time.Duration
@@ -223,7 +228,12 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 		JWTExpires:            firstNonEmpty(getenv("JWT_EXPIRES"), "2h"),
 		ResendAPIKey:          strings.TrimSpace(getenv("RESEND_API_KEY")),
 		ResendFromEmail:       firstNonEmpty(getenv("RESEND_FROM_EMAIL"), "Nyle Store <onboarding@resend.dev>"),
+		CloudinaryCloudName:   strings.TrimSpace(getenv("CLOUDINARY_CLOUD_NAME")),
+		CloudinaryAPIKey:      strings.TrimSpace(getenv("CLOUDINARY_API_KEY")),
+		CloudinaryAPISecret:   strings.TrimSpace(getenv("CLOUDINARY_API_SECRET")),
+		AdminEmail:            strings.TrimSpace(getenv("ADMIN_EMAIL")),
 		FrontendURL:           firstNonEmpty(getenv("FRONTEND_URL"), "https://nyle-luxe.vercel.app"),
+		SellerFrontendURL:     firstNonEmpty(getenv("SELLER_FRONTEND_URL"), "https://nyle-luxe.vercel.app"),
 		VendorVerificationTTL: verificationTTL,
 		VendorMagicLinkTTL:    magicLinkTTL,
 		VendorLoginOTPTTL:     loginOTPTTL,
