@@ -82,3 +82,19 @@ Cloudinary references:
 
 - [Authentication signatures and server-side upload authentication](https://cloudinary.com/documentation/authentication_signatures)
 - [Upload API reference](https://cloudinary.com/documentation/image_upload_api_reference)
+
+## Render deployment
+
+Create a Render Web Service using the Docker runtime with `backend-go` as the
+root directory. Render supplies `PORT`; the container defaults to `10000` and
+the API binds on all interfaces. Use `/api` as the health check path.
+
+Configure secrets and service URLs in the Render dashboard, not in the image:
+set `DATABASE_TARGET=neon` with `DATABASE_URL_NEON`, or use
+`DATABASE_TARGET=default` with `DATABASE_URL`. Also configure `REDIS_URL`,
+`JWT_SECRET`, and `JWT_REFRESH_SECRET`; add `GOOGLE_CLIENT_ID`,
+`RESEND_API_KEY`, Cloudinary credentials, and other provider settings when
+those features are enabled. Redis must be reachable during startup.
+
+The Docker build context excludes `.env` files. Do not copy local environment
+files into the image or commit their contents.
