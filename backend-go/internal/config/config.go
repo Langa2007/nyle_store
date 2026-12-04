@@ -22,6 +22,7 @@ type Config struct {
 	JWTSecret             string
 	JWTRefreshSecret      string
 	JWTExpires            string
+	GoogleClientID        string
 	ResendAPIKey          string
 	ResendFromEmail       string
 	CloudinaryCloudName   string
@@ -226,6 +227,7 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 		JWTSecret:             strings.TrimSpace(getenv("JWT_SECRET")),
 		JWTRefreshSecret:      strings.TrimSpace(getenv("JWT_REFRESH_SECRET")),
 		JWTExpires:            firstNonEmpty(getenv("JWT_EXPIRES"), "2h"),
+		GoogleClientID:        strings.TrimSpace(getenv("GOOGLE_CLIENT_ID")),
 		ResendAPIKey:          strings.TrimSpace(getenv("RESEND_API_KEY")),
 		ResendFromEmail:       firstNonEmpty(getenv("RESEND_FROM_EMAIL"), "Nyle Store <onboarding@resend.dev>"),
 		CloudinaryCloudName:   strings.TrimSpace(getenv("CLOUDINARY_CLOUD_NAME")),

@@ -33,12 +33,14 @@ type EmailSender interface {
 }
 
 type Service struct {
-	db        *sql.DB
-	cfg       config.Config
-	email     EmailSender
-	accessTTL time.Duration
-	limiters  Limiters
-	now       func() time.Time
+	db                 *sql.DB
+	cfg                config.Config
+	email              EmailSender
+	accessTTL          time.Duration
+	limiters           Limiters
+	now                func() time.Time
+	googleHTTPClient   *http.Client
+	googleTokenInfoURL string
 }
 
 func NewService(db *sql.DB, cfg config.Config, limiters Limiters, email EmailSender) (*Service, error) {
@@ -62,18 +64,21 @@ func NewService(db *sql.DB, cfg config.Config, limiters Limiters, email EmailSen
 		}
 	}
 	return &Service{
-		db:        db,
-		cfg:       cfg,
-		email:     email,
-		accessTTL: accessTTL,
-		limiters:  limiters,
-		now:       time.Now,
+		db:                 db,
+		cfg:                cfg,
+		email:              email,
+		accessTTL:          accessTTL,
+		limiters:           limiters,
+		now:                time.Now,
+		googleHTTPClient:   &http.Client{Timeout: 5 * time.Second},
+		googleTokenInfoURL: googleTokenInfoURL,
 	}, nil
 }
 
 func (s *Service) RegisterRoutes(mux *http.ServeMux) {
 	mux.Handle("POST /api/auth/register", s.withLimiter(s.limiters.Auth, http.HandlerFunc(s.registerCookieUser)))
 	mux.Handle("POST /api/auth/login", s.withLimiter(s.limiters.Auth, http.HandlerFunc(s.loginCookieUser)))
+	mux.Handle("POST /api/auth/google", s.withLimiter(s.limiters.Auth, http.HandlerFunc(s.googleLogin)))
 	mux.Handle("POST /api/users/register", s.withLimiter(s.limiters.Auth, http.HandlerFunc(s.registerBodyUser)))
 	mux.Handle("POST /api/users/login", s.withLimiter(s.limiters.Auth, http.HandlerFunc(s.loginBodyUser)))
 	mux.HandleFunc("GET /api/user/{id}", s.getProfile)

@@ -618,3 +618,14 @@ routes:
     method: DELETE
     path: /api/recently-viewed
     status: registered
+route_assertion:
+  status: passed
+  test_command: "cd backend-go && go test ./cmd/api -count=1"
+  mounted_declarations: 144
+  mounted_unique_pairs: 143
+  supplemental_t038_declarations: 8
+  additional_compatibility_routes:
+    - "POST /api/auth/google"
+    - "GET /api/orders/{id}"
+  combined_unique_registrations_asserted: 149
+  result: "All expected method/path patterns resolve on the composed Go mux."

@@ -4,10 +4,10 @@ metadata:
   last_updated: "2026-12-04"
 summary:
   total_tasks: 41
-  completed_tasks: 31
+  completed_tasks: 33
   in_progress_tasks: 0
-  pending_tasks: 10
-  completion_percentage: 75.6
+  pending_tasks: 8
+  completion_percentage: 80.5
 tasks:
   - task_id: "T001"
     description: "Create isolated Go module and staged backend documentation."
@@ -1211,11 +1211,25 @@ follow_up_verifications:
       requirements: ["REQ-008", "REQ-010", "REQ-012"]
       full_trace: "REQ-008/REQ-010 → 7.1 → T029 → internal/integrations/email_queue*.go, cmd/api/main.go, INTEGRATIONS.md"
     notes: "See T029 queue-route checkpoint for the implemented mounted route family and integration evidence. The Go dashboard requires VerifyAdmin while the Express Bull Board mount is unprotected; resolve this intentional security-boundary difference in T032. Focused, final full-test, build, and vet results are recorded in the task artifact."
-pending_tasks:
   - task_id: "T016"
-    description: "Add commerce integration tests."
-    blocked_by: ["T011", "T012", "T013", "T014", "T015"]
-    priority: "P1"
+    description: "Add customer catalog-to-order PostgreSQL integration tests."
+    status: "completed"
+    verification:
+      command: "cd backend-go && NYLE_TEST_DATABASE_URL='postgres://nyle_test@127.0.0.1:55432/nyle_test?sslmode=disable' go test -race ./internal/commerce -run TestCustomerCatalogToOrderPostgresJourneyAndStockLocking -count=1"
+      passed: 1
+      failed: 0
+      skipped: 0
+      notes: "Verified concurrent stock locking, persisted order/list/detail read-back, and rollback of an order insert and stock mutation after a simulated order-item insert failure."
+  - task_id: "T031"
+    description: "Assert mounted route manifest coverage."
+    status: "completed"
+    verification:
+      command: "cd backend-go && go test ./cmd/api -count=1"
+      passed: 1
+      failed: 0
+      skipped: 0
+      notes: "Asserted 144 mounted declarations / 143 unique pairs, all eight supplemental T038 declarations, and two compatibility routes; all 149 unique registrations resolved on the composed mux."
+pending_tasks:
   - task_id: "T020"
     description: "Add vendor and partner integration tests."
     blocked_by: ["T017", "T018", "T019"]
@@ -1232,16 +1246,11 @@ pending_tasks:
     description: "Scan and remediate dependency vulnerabilities."
     blocked_by: ["T028", "T029", "T030"]
     priority: "P1"
-  - task_id: "T031"
-    description: "Assert mounted route manifest coverage."
-    blocked_by: ["T006", "T009", "T011", "T014", "T017", "T018", "T019", "T021", "T022", "T023", "T025", "T026"]
-    priority: "P1"
-    notes: "Current checkpoint manifest: 144 declarations, 143 unique method/path pairs (duplicate GET /api/admin/vendors), all 143 registered and zero uncovered after T031.1–T031.4. Keep T031 pending until the all-route assertion and parity workflow evidence are recorded."
   - task_id: "T032"
     description: "Add Express-versus-Go contract tests."
     blocked_by: ["T031"]
     priority: "P1"
-    notes: "T029's queue UI requires VerifyAdmin while the source Express Bull Board mount is unprotected; resolve this explicit contract delta before cutover."
+    notes: "T031 route registration assertion passed. T029's queue UI requires VerifyAdmin while the source Express Bull Board mount is unprotected; resolve this explicit contract delta before cutover."
   - task_id: "T033"
     description: "Verify complete customer, vendor, admin, support, and queue journeys."
     blocked_by: ["T010", "T016", "T020", "T024", "T027", "T030", "T032"]
@@ -1250,6 +1259,7 @@ pending_tasks:
     description: "Run final Go test, build, vet, and startup verification."
     blocked_by: ["T033"]
     priority: "P1"
+    notes: "The complete Go race suite, build, vet, and a local startup smoke probe passed; T033's broader end-to-end workflows remain a prerequisite."
   - task_id: "T034"
     description: "Document verified cutover while retaining the Express fallback."
     blocked_by: ["T033"]

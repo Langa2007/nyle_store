@@ -61,7 +61,9 @@ func (s *OrderService) RegisterRoutes(mux *http.ServeMux) {
 	customerCreate = applyMiddleware(s.userAuth, customerCreate)
 	mux.Handle("POST /api/customer/orders", customerCreate)
 	mux.HandleFunc("GET /api/customer/orders", s.listCustomerOrders)
-	mux.HandleFunc("GET /api/customer/orders/{id}", s.getCustomerOrder)
+	customerOrderDetail := applyMiddleware(s.userAuth, http.HandlerFunc(s.getCustomerOrder))
+	mux.Handle("GET /api/customer/orders/{id}", customerOrderDetail)
+	mux.Handle("GET /api/orders/{id}", customerOrderDetail)
 }
 
 func applyMiddleware(middleware Middleware, next http.Handler) http.Handler {
@@ -357,6 +359,11 @@ func (s *OrderService) listCustomerOrders(w http.ResponseWriter, r *http.Request
 }
 
 func (s *OrderService) getCustomerOrder(w http.ResponseWriter, r *http.Request) {
+	userID, ok := auth.UserIDFromRequest(r)
+	if !ok {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Authentication required"})
+		return
+	}
 	orderID := r.PathValue("id")
 	order, err := queryOne(r.Context(), s.db, "SELECT * FROM orders WHERE id = $1", orderID)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -365,6 +372,10 @@ func (s *OrderService) getCustomerOrder(w http.ResponseWriter, r *http.Request) 
 	}
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to get order"})
+		return
+	}
+	if fmt.Sprint(order["user_id"]) != fmt.Sprint(userID) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "Not found"})
 		return
 	}
 	rows, err := s.db.QueryContext(r.Context(),

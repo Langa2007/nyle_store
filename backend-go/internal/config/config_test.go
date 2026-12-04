@@ -97,6 +97,7 @@ func TestLoadFromLoadsAuthConfigurationAndVendorDurations(t *testing.T) {
 		"JWT_SECRET":                  "access-secret",
 		"JWT_REFRESH_SECRET":          "refresh-secret",
 		"JWT_EXPIRES":                 "90m",
+		"GOOGLE_CLIENT_ID":            "google-client-id",
 		"RESEND_API_KEY":              "resend-key",
 		"RESEND_FROM_EMAIL":           "Store <auth@example.test>",
 		"ADMIN_EMAIL":                 "ops@example.test, admin@example.test",
@@ -113,6 +114,7 @@ func TestLoadFromLoadsAuthConfigurationAndVendorDurations(t *testing.T) {
 	}
 	if cfg.JWTSecret != "access-secret" || cfg.JWTRefreshSecret != "refresh-secret" ||
 		cfg.JWTExpires != "90m" || cfg.ResendAPIKey != "resend-key" ||
+		cfg.GoogleClientID != "google-client-id" ||
 		cfg.ResendFromEmail != "Store <auth@example.test>" ||
 		cfg.AdminEmail != "ops@example.test, admin@example.test" || cfg.FrontendURL != "https://store.example" ||
 		cfg.SellerFrontendURL != "https://seller.example.test" {

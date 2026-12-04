@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { getSession, signIn, useSession } from 'next-auth/react';
+import { authenticateGoogleToken } from '@/lib/googleAuth';
 
 const GOOGLE_CLIENT_ID =
   process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
@@ -33,6 +34,8 @@ export default function GoogleOneTap() {
 
     const handleCredentialResponse = async (response) => {
       try {
+        await authenticateGoogleToken(response.credential);
+
         const result = await signIn('google-id-token', {
           id_token: response.credential,
           redirect: false,

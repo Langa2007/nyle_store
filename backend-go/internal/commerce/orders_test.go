@@ -190,10 +190,45 @@ func TestCustomerOrderListAndDetailRoutes(t *testing.T) {
 		WithArgs("55").
 		WillReturnRows(sqlmock.NewRows([]string{"product_id", "quantity", "price", "name", "image"}).
 			AddRow(10, 2, "12.50", "Product", "image.jpg"))
-	detail := requestOrder(handler, http.MethodGet, "/api/customer/orders/55", "", "")
+	token := orderToken(t, jwt.MapClaims{"id": float64(7), "role": "user"})
+	detail := requestOrder(handler, http.MethodGet, "/api/customer/orders/55", "", token)
 	if detail.Code != http.StatusOK || !bytes.Contains(detail.Body.Bytes(), []byte(`"order"`)) ||
 		!bytes.Contains(detail.Body.Bytes(), []byte(`"items"`)) {
 		t.Fatalf("customer detail response: status=%d body=%s", detail.Code, detail.Body)
+	}
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT * FROM orders WHERE id = $1")).
+		WithArgs("55").
+		WillReturnRows(sqlmock.NewRows([]string{"id", "user_id", "total_amount"}).AddRow(55, 7, "25.00"))
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT oi.*, p.name, p.image\n\t\t FROM order_items oi\n\t\t LEFT JOIN products p ON p.id = oi.product_id\n\t\t WHERE oi.order_id = $1")).
+		WithArgs("55").
+		WillReturnRows(sqlmock.NewRows([]string{"product_id", "quantity", "price", "name", "image"}).
+			AddRow(10, 2, "12.50", "Product", "image.jpg"))
+	alias := requestOrder(handler, http.MethodGet, "/api/orders/55", "", token)
+	if alias.Code != http.StatusOK || !bytes.Contains(alias.Body.Bytes(), []byte(`"order"`)) ||
+		!bytes.Contains(alias.Body.Bytes(), []byte(`"items"`)) {
+		t.Fatalf("compatibility detail response: status=%d body=%s", alias.Code, alias.Body)
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Fatalf("database expectations: %v", err)
+	}
+}
+
+func TestCustomerOrderDetailsRequireAuthenticationAndHideOtherUsersOrders(t *testing.T) {
+	_, mock, handler := newOrderHarness(t)
+	for _, path := range []string{"/api/customer/orders/55", "/api/orders/55"} {
+		response := requestOrder(handler, http.MethodGet, path, "", "")
+		if response.Code != http.StatusUnauthorized {
+			t.Fatalf("%s without auth status = %d, want 401", path, response.Code)
+		}
+	}
+
+	token := orderToken(t, jwt.MapClaims{"id": float64(7), "role": "user"})
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT * FROM orders WHERE id = $1")).
+		WithArgs("55").
+		WillReturnRows(sqlmock.NewRows([]string{"id", "user_id", "total_amount"}).AddRow(55, 8, "25.00"))
+	response := requestOrder(handler, http.MethodGet, "/api/orders/55", "", token)
+	if response.Code != http.StatusNotFound {
+		t.Fatalf("other user's order status = %d, want 404; body=%s", response.Code, response.Body)
 	}
 	if err := mock.ExpectationsWereMet(); err != nil {
 		t.Fatalf("database expectations: %v", err)

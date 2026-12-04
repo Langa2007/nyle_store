@@ -79,7 +79,7 @@ The backend entrypoint is `index.js`. It serves the Express API and initializes 
 
 ### Go backend (parity development only)
 
-The Go service is being ported in verified batches. It provides health routes, global and auth-specific rate limiting, user, admin, vendor, OTP/magic-link, and password-reset authentication routes, plus admin notification, customer/admin order, and vendor application/profile routes. The Go API also implements the unique operations from the legacy unmounted admin/vendor route modules, including admin user detail and vendor listing. Overlapping vendor approval/rejection paths retain the active mounted Express contract. Most API routes and cross-stack behavior still require parity verification, so keep Express as the default until full route parity and critical workflows are verified.
+The Go service is being ported in verified batches. It provides health routes, global and auth-specific rate limiting, user, admin, vendor, OTP/magic-link, and password-reset authentication routes, plus admin notification, customer/admin order, and vendor application/profile routes. The Go API also implements the unique operations from the legacy unmounted admin/vendor route modules, including admin user detail and vendor listing. Overlapping vendor approval/rejection paths retain the active mounted Express contract. Most API routes and cross-stack behavior still require parity verification, so keep Express as the default until full route parity and critical workflows are verified. See the [backend parity gap inventory](.github/modernize/rearchitecture/artifacts/backend-parity-gaps.md) for known differences and remaining verification work.
 
 ```bash
 cd backend-go

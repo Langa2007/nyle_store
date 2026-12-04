@@ -44,9 +44,10 @@ func (s *capturedEmailSender) lastEmail(t *testing.T) Email {
 }
 
 type authTestEnvironment struct {
-	db     *sql.DB
-	server *httptest.Server
-	email  *capturedEmailSender
+	db      *sql.DB
+	server  *httptest.Server
+	email   *capturedEmailSender
+	service *Service
 }
 
 func newAuthTestEnvironment(t *testing.T) *authTestEnvironment {
@@ -118,7 +119,7 @@ func newAuthTestEnvironment(t *testing.T) *authTestEnvironment {
 		}
 		adminDB.Close()
 	})
-	return &authTestEnvironment{db: db, server: server, email: email}
+	return &authTestEnvironment{db: db, server: server, email: email, service: service}
 }
 
 func createAuthTestTables(t *testing.T, db *sql.DB) {

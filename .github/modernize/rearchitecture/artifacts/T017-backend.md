@@ -9,7 +9,7 @@
 - Added create/update replacement of `product_variants` within the same product transaction, including attributes, price/stock fallback, SKU generation, and image URL fields.
 - Registered the service through the shared `RouteRegistrar` bootstrap and applied existing vendor mutation/search limiters.
 - The eight mounted Express declarations are covered by authenticated handler tests; tests also exercise both root collection forms (with and without trailing slash).
-- Did not add `/api/vendors/me`: the controller implementation is only routed by `routes/vendors.js`, which is not imported/mounted by `index.js` and is explicitly excluded by `spec.md`. The active `/api/vendors` router contains administrative routes handled in the admin workflow.
+- T017 did not add `/api/vendors/me`: at that time, its controller was only routed by `routes/vendors.js`, which is not imported/mounted by `index.js`. T038 later implemented this and the other unique routes from the explicitly requested unmounted modules; see `T038-backend.md`.
 
 ## Scope Notes
 
@@ -48,7 +48,7 @@ Go `ServeMux` additionally accepts the collection path without a trailing slash 
 ## Evidence Mapping
 
 - `spec.md#REQ-002, REQ-003, REQ-005, REQ-009` → `backend-go/internal/vendor/products.go` → vendor ownership, CRUD, limits, and variant persistence covered by the focused race-tested suite.
-- `spec.md#Scope Baseline` → `index.js` and `routes/vendorRoutes.js` → `/api/vendors/me` is not mounted; no excluded API was added.
+- `spec.md#Scope Baseline` → `index.js` and `routes/vendorRoutes.js` → `/api/vendors/me` is not runtime-mounted by Express. It was added later under explicit all-route-module scope by T038.
 - `T028-backend.md#Media Uploads` → `backend-go/internal/vendor/products.go` → multipart main/gallery media fields are uploaded through the injected Cloudinary-compatible provider; URL-only image fields remain accepted.
 - `plan.md#T031` → global route parity → remains pending; this artifact makes no full-route coverage claim.
 

@@ -3,6 +3,23 @@
 The Go API remains a partial migration; the existing Express server remains the
 default and fallback until the parity and cutover gates pass.
 
+## Google sign-in
+
+Set `GOOGLE_CLIENT_ID` in the Go service environment. The frontend submits the
+Google Identity Services ID token to `POST /api/auth/google`; Go verifies it
+with Google's token-info endpoint, checks the audience, expiration, subject,
+and verified-email claim, then creates or reuses the PostgreSQL `users` row and
+sets the normal Secure, HttpOnly `token` cookie. The endpoint shares the auth
+rate limiter and issues the same HS256 API token type used by password login.
+
+The current users schema requires a password value, so a newly provisioned
+Google-only account receives a random bcrypt hash that is never returned or
+logged; existing account passwords are not changed. The NextAuth session is
+still used by the frontend for UI state. Configure NextAuth Prisma and the Go
+API to use the same PostgreSQL `users` table so both sessions resolve the same
+user ID. The Go sign-in endpoint does not require Google credentials in tests;
+provider responses are exercised with a local HTTP server.
+
 ## Media uploads
 
 Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
