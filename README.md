@@ -79,14 +79,23 @@ The backend entrypoint is `index.js`. It serves the Express API and initializes 
 
 ### Go backend (parity development only)
 
-The Go service is being ported in verified batches and currently provides the service foundation, health routes, and global unsafe-API rate limiting. Authentication routes and the remaining API routes are not yet ported; keep using Express until route parity and critical workflows are verified.
+The Go service is being ported in verified batches. It now provides health routes, global and auth-specific rate limiting, and user, admin, vendor, OTP/magic-link, and password-reset authentication routes. Those authentication flows have PostgreSQL-backed integration coverage; the remaining API routes are still pending, so keep Express as the default until full route parity and critical workflows are verified.
 
 ```bash
 cd backend-go
 go run ./cmd/api
 ```
 
-The Go service loads `.env` from its current directory, then falls back to the repository-root `.env` when started from `backend-go/`. It does not copy or move the existing environment file. Set `DATABASE_TARGET=local` or `DATABASE_TARGET=neon`; if unset, it prefers Neon when configured, then local, then `DATABASE_URL`. Local JDBC URLs are supported, and local username/password can be supplied separately with `DATABASE_URL_LOCAL_USERNAME` and `DATABASE_URL_LOCAL_PASSWORD`. `DATABASE_SSLMODE` overrides the target-specific default (`disable` for local, `require` for Neon). The service defaults to port `5000` and does not initialize or migrate the existing schema.
+The Go service loads `.env` from its current directory, then falls back to the repository-root `.env` when started from `backend-go/`. It does not copy or move the existing environment file. Set `DATABASE_TARGET=local` or `DATABASE_TARGET=neon`; if unset, it prefers Neon when configured, then local, then `DATABASE_URL`. Local JDBC URLs are supported, and local username/password can be supplied separately with `DATABASE_URL_LOCAL_USERNAME` and `DATABASE_URL_LOCAL_PASSWORD`. `DATABASE_SSLMODE` overrides the target-specific default (`disable` for local, `require` for Neon). The service defaults to port `5000`. On startup, it runs a transactional, additive auth-schema migration that preserves existing rows and adds the columns/tables required by authentication. Auth requires `JWT_SECRET` and `JWT_REFRESH_SECRET`; email-based verification and password reset use `RESEND_API_KEY`.
+
+The Go auth routes preserve the existing `/api/auth`, `/api/users`, `/api/admin/auth`, `/api/vendor/auth`, and `/api/password-reset` contracts. Password reset and vendor verification emails use a local test double in integration tests; no live email provider credentials are needed to run them. Run the tests against the isolated PostgreSQL service with:
+
+```bash
+cd backend-go
+docker compose -p nyle-auth-test -f compose.test.yml up -d postgres
+NYLE_TEST_DATABASE_URL='postgres://nyle_test@127.0.0.1:55432/nyle_test?sslmode=disable' go test -race ./...
+docker compose -p nyle-auth-test -f compose.test.yml down
+```
 
 The Go equivalent of `createAdmin.js` is available as:
 

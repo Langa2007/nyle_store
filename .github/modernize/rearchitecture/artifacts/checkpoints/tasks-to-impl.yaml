@@ -4,10 +4,10 @@ metadata:
   last_updated: "2026-12-04"
 summary:
   total_tasks: 37
-  completed_tasks: 8
+  completed_tasks: 13
   in_progress_tasks: 0
-  pending_tasks: 29
-  completion_percentage: 21.6
+  pending_tasks: 24
+  completion_percentage: 35.1
 tasks:
   - task_id: "T001"
     description: "Create isolated Go module and staged backend documentation."
@@ -147,6 +147,160 @@ tasks:
       plan_item: "1.1"
       requirements: ["REQ-001", "REQ-010"]
       full_trace: "REQ-001/010 → 1.1 → T005 → backend-go/internal/platform tests"
+  - task_id: "T006"
+    description: "Port user registration, login, and authentication primitives."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/auth/users.go"
+          changes:
+            - change_type: "added"
+              description: "Implements cookie and body-token registration/login, profile reads, and cookie preferences."
+        - file: "backend-go/internal/auth/middleware.go"
+          changes:
+            - change_type: "added"
+              description: "Adds user JWT authentication and claims context helpers."
+        - file: "backend-go/internal/auth/jwt.go"
+          changes:
+            - change_type: "added"
+              description: "Adds HS256 token signing, verification, and configured duration parsing."
+    verification:
+      build_passed: true
+      test_results:
+        command: "NYLE_TEST_DATABASE_URL=postgres://nyle_test@127.0.0.1:55432/nyle_test?sslmode=disable go test -race ./internal/auth -count=1"
+        passed: 1
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "PostgreSQL-backed registration, login, duplicate rejection, reset, and persistence journey passed."
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-002", "REQ-003", "REQ-011"]
+      full_trace: "REQ-002/003/011 → 2.1 → T006 → backend-go/internal/auth"
+  - task_id: "T007"
+    description: "Port admin login, refresh, logout, and strict session verification."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/auth/admin.go"
+          changes:
+            - change_type: "added"
+              description: "Implements admin login, DB-bound refresh sessions, logout, and token cookies."
+        - file: "backend-go/internal/auth/middleware.go"
+          changes:
+            - change_type: "modified"
+              description: "Adds admin token verification against stored refresh tokens and login IP."
+        - file: "backend-go/internal/auth/admin_flow_test.go"
+          changes:
+            - change_type: "added"
+              description: "Covers failed-role access, cookie issuance, refresh, token verification, and logout persistence."
+    verification:
+      build_passed: true
+      test_results:
+        command: "NYLE_TEST_DATABASE_URL=postgres://nyle_test@127.0.0.1:55432/nyle_test?sslmode=disable go test -race ./internal/auth -count=1"
+        passed: 2
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Admin session journeys passed against PostgreSQL."
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-002", "REQ-003", "REQ-011"]
+      full_trace: "REQ-002/003/011 → 2.1 → T007 → backend-go/internal/auth"
+  - task_id: "T008"
+    description: "Port vendor signup, verification, OTP, magic login, and session endpoints."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/auth/vendor.go"
+          changes:
+            - change_type: "added"
+              description: "Implements vendor verification, approved-login OTP, magic link, session, and notification summary flows."
+        - file: "backend-go/internal/auth/email.go"
+          changes:
+            - change_type: "added"
+              description: "Adds a Resend email adapter for vendor verification messages."
+        - file: "backend-go/internal/auth/vendor_flow_test.go"
+          changes:
+            - change_type: "added"
+              description: "Covers signup through verification, approval, magic login, OTP login, and notification reads."
+    verification:
+      build_passed: true
+      test_results:
+        command: "NYLE_TEST_DATABASE_URL=postgres://nyle_test@127.0.0.1:55432/nyle_test?sslmode=disable go test -race ./internal/auth -count=1"
+        passed: 2
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Vendor onboarding and expired OTP flows passed against PostgreSQL."
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-002", "REQ-003", "REQ-005", "REQ-008", "REQ-011"]
+      full_trace: "REQ-002/003/005/008/011 → 2.1 → T008 → backend-go/internal/auth"
+  - task_id: "T009"
+    description: "Port user/vendor password reset and apply auth rate-limit middleware."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/auth/reset.go"
+          changes:
+            - change_type: "added"
+              description: "Implements code issuance, verification, hashed reset tokens, password updates, and session cleanup."
+        - file: "backend-go/internal/auth/schema.go"
+          changes:
+            - change_type: "added"
+              description: "Adds the approved additive auth schema migration for local and Neon databases."
+        - file: "backend-go/cmd/api/main.go"
+          changes:
+            - change_type: "modified"
+              description: "Runs the auth migration and injects configured auth, OTP, and reset limiters before serving."
+    verification:
+      build_passed: true
+      test_results:
+        command: "NYLE_TEST_DATABASE_URL=postgres://nyle_test@127.0.0.1:55432/nyle_test?sslmode=disable go test -race ./internal/auth -count=1"
+        passed: 2
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Customer and vendor password resets persisted in PostgreSQL and invalidated reset tokens/sessions."
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-002", "REQ-003", "REQ-008", "REQ-009", "REQ-010", "REQ-011"]
+      full_trace: "REQ-002/003/008/009/010/011 → 2.1 → T009 → backend-go/internal/auth and cmd/api"
+  - task_id: "T010"
+    description: "Add PostgreSQL-backed authentication contract and journey tests."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend-go/internal/auth/auth_integration_test.go"
+          changes:
+            - change_type: "added"
+              description: "Creates isolated PostgreSQL schemas and captures outbound emails with a test double."
+        - file: "backend-go/internal/auth/user_flow_test.go"
+          changes:
+            - change_type: "added"
+              description: "Exercises customer registration, body-token login, and password reset persistence."
+        - file: "backend-go/internal/auth/admin_flow_test.go"
+          changes:
+            - change_type: "added"
+              description: "Exercises admin auth, session replacement rules, refresh, and logout."
+        - file: "backend-go/internal/auth/vendor_flow_test.go"
+          changes:
+            - change_type: "added"
+              description: "Exercises vendor signup, verification, magic login, OTP, expiration, and reset flows."
+    verification:
+      build_passed: true
+      test_results:
+        command: "NYLE_TEST_DATABASE_URL=postgres://nyle_test@127.0.0.1:55432/nyle_test?sslmode=disable go test -race ./... -count=1"
+        passed: 27
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "All package tests passed, including five PostgreSQL-backed auth integration journeys; app startup and root/API/auth HTTP probes succeeded."
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-002", "REQ-003", "REQ-009", "REQ-011"]
+      full_trace: "REQ-002/003/009/011 → 2.1 → T010 → backend-go/internal/auth tests"
   - task_id: "T035"
     description: "Add idempotent Go admin bootstrap command."
     status: "completed"
@@ -234,26 +388,6 @@ tasks:
       requirements: ["REQ-010"]
       full_trace: "REQ-010 → 1.1 → T037 → backend-go/internal/platform"
 pending_tasks:
-  - task_id: "T006"
-    description: "Port user authentication."
-    blocked_by: []
-    priority: "P1"
-  - task_id: "T007"
-    description: "Port admin authentication."
-    blocked_by: ["T006"]
-    priority: "P1"
-  - task_id: "T008"
-    description: "Port vendor authentication."
-    blocked_by: ["T006"]
-    priority: "P1"
-  - task_id: "T009"
-    description: "Port password reset flows."
-    blocked_by: ["T006", "T008"]
-    priority: "P1"
-  - task_id: "T010"
-    description: "Add identity contract tests."
-    blocked_by: ["T006", "T007", "T008", "T009"]
-    priority: "P1"
   - task_id: "T011"
     description: "Port catalog search and product reads."
     blocked_by: ["T003"]
@@ -366,9 +500,16 @@ traceability_chain:
     tasks: ["T001"]
     files: ["README.md", "backend-go/cmd/api/main.go"]
     status: "complete"
+  - chain_id: "REQ-003-B02"
+    requirement: "REQ-003"
+    plan_phase: "Phase 2"
+    plan_item: "2.1"
+    tasks: ["T006", "T007", "T008", "T009", "T010"]
+    files: ["backend-go/internal/auth", "backend-go/cmd/api/main.go"]
+    status: "complete"
 validation:
   passed: true
   errors: []
   warnings:
-    - "The Go service currently implements only root/API health routes; route parity is incomplete."
+    - "Authentication routes are implemented and verified; remaining non-auth API routes are not yet at Go parity."
   blocking_issues: []

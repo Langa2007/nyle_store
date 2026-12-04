@@ -4,6 +4,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -87,6 +88,48 @@ func TestLoadFromSupportsExplicitNeonSelectionAndSSLOverride(t *testing.T) {
 	}
 	if cfg.DatabaseTarget != "neon" || parsed.Query().Get("sslmode") != "verify-full" {
 		t.Errorf("Neon target/SSL override not applied")
+	}
+}
+
+func TestLoadFromLoadsAuthConfigurationAndVendorDurations(t *testing.T) {
+	values := map[string]string{
+		"DATABASE_URL_NEON":           "postgres://neon.example/db",
+		"JWT_SECRET":                  "access-secret",
+		"JWT_REFRESH_SECRET":          "refresh-secret",
+		"JWT_EXPIRES":                 "90m",
+		"RESEND_API_KEY":              "resend-key",
+		"RESEND_FROM_EMAIL":           "Store <auth@example.test>",
+		"FRONTEND_URL":                "https://store.example",
+		"VERIF_DURATION_HOURS":        "48",
+		"MAGIC_LINK_DURATION_MINUTES": "30",
+		"LOGIN_OTP_DURATION_MINUTES":  "12",
+	}
+	cfg, err := LoadFrom(func(key string) string { return values[key] })
+	if err != nil {
+		t.Fatalf("LoadFrom() error = %v", err)
+	}
+	if cfg.JWTSecret != "access-secret" || cfg.JWTRefreshSecret != "refresh-secret" ||
+		cfg.JWTExpires != "90m" || cfg.ResendAPIKey != "resend-key" ||
+		cfg.ResendFromEmail != "Store <auth@example.test>" || cfg.FrontendURL != "https://store.example" {
+		t.Errorf("auth configuration values were not loaded")
+	}
+	if cfg.VendorVerificationTTL != 48*time.Hour ||
+		cfg.VendorMagicLinkTTL != 30*time.Minute ||
+		cfg.VendorLoginOTPTTL != 12*time.Minute {
+		t.Errorf("vendor TTLs = %s/%s/%s, want 48h/30m/12m",
+			cfg.VendorVerificationTTL, cfg.VendorMagicLinkTTL, cfg.VendorLoginOTPTTL)
+	}
+}
+
+func TestLoadFromRejectsInvalidVendorDurations(t *testing.T) {
+	for _, invalid := range []string{"0", "-1", "one"} {
+		values := map[string]string{
+			"DATABASE_URL":               "postgres://localhost/nyle",
+			"LOGIN_OTP_DURATION_MINUTES": invalid,
+		}
+		if _, err := LoadFrom(func(key string) string { return values[key] }); err == nil {
+			t.Errorf("LoadFrom() with LOGIN_OTP_DURATION_MINUTES=%q succeeded", invalid)
+		}
 	}
 }
 

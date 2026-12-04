@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/langa2007/nyle_store/backend-go/internal/auth"
 	"github.com/langa2007/nyle_store/backend-go/internal/config"
 	"github.com/langa2007/nyle_store/backend-go/internal/platform"
 )
@@ -29,9 +30,32 @@ func main() {
 	}
 	defer db.Close()
 
+	migrationCtx, cancelMigration := context.WithTimeout(context.Background(), 20*time.Second)
+	if err := auth.EnsureSchema(migrationCtx, db); err != nil {
+		cancelMigration()
+		log.Fatalf("initialize authentication schema: %v", err)
+	}
+	cancelMigration()
+
+	routeLimiters := platform.NewRouteLimiters(cfg.PublicAPIRateLimitMax)
+	authService, err := auth.NewService(db, cfg, auth.Limiters{
+		Auth: func(next http.Handler) http.Handler {
+			return routeLimiters.Auth.Middleware(next)
+		},
+		OTP: func(next http.Handler) http.Handler {
+			return routeLimiters.OTPSend.Middleware(next)
+		},
+		PasswordReset: func(next http.Handler) http.Handler {
+			return routeLimiters.PasswordReset.Middleware(next)
+		},
+	}, nil)
+	if err != nil {
+		log.Fatalf("initialize authentication: %v", err)
+	}
+
 	server := &http.Server{
 		Addr:              net.JoinHostPort("", cfg.Port),
-		Handler:           platform.NewHandler(cfg),
+		Handler:           platform.NewHandler(cfg, authService),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,

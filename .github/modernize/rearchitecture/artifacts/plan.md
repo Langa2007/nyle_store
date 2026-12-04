@@ -76,11 +76,11 @@ No source-to-Go migration guideline was found in the available guideline search.
 
 ### Phase 2: Foundational Identity and Persistence
 
-- [ ] T006 [Plan:2.1] Port user registration/login and user authentication middleware [Source: routes/auth.js, routes/users.js, routes/user.js, controllers/authController.js, controllers/usersController.js, controllers/userController.js, middleware/auth.js].
-- [ ] T007 [Plan:2.1] Port admin login, refresh, logout, token verification, and admin authorization [Source: routes/adminAuthRoutes.js, controllers/adminAuthController.js, middleware/adminAuth.js].
-- [ ] T008 [Plan:2.1] Port vendor signup, verification, OTP/magic-link login, session, and notification summary [Source: routes/vendorAuth.js, controllers/vendorAuthController.js, middleware/vendorAuth.js].
-- [ ] T009 [Plan:2.1] Port customer/vendor password reset and rate-limited auth flows [Source: routes/passwordResetRoutes.js, routes/UserResetPasswordRoutes.js, controllers/passwordResetController.js].
-- [ ] T010 [Plan:2.1] Add auth, role denial, cookie, token refresh, OTP expiry, and password reset contract tests in `backend-go/internal/auth/`.
+- [x] T006 [Plan:2.1] Port user registration/login and user authentication middleware [Source: routes/auth.js, routes/users.js, routes/user.js, controllers/authController.js, controllers/usersController.js, controllers/userController.js, middleware/auth.js].
+- [x] T007 [Plan:2.1] Port admin login, refresh, logout, token verification, and admin authorization [Source: routes/adminAuthRoutes.js, controllers/adminAuthController.js, middleware/adminAuth.js].
+- [x] T008 [Plan:2.1] Port vendor signup, verification, OTP/magic-link login, session, and notification summary [Source: routes/vendorAuth.js, controllers/vendorAuthController.js, middleware/vendorAuth.js].
+- [x] T009 [Plan:2.1] Port customer/vendor password reset and rate-limited auth flows [Source: routes/passwordResetRoutes.js, routes/UserResetPasswordRoutes.js, controllers/passwordResetController.js].
+- [x] T010 [Plan:2.1] Add auth, role denial, cookie, token refresh, OTP expiry, and password reset contract tests in `backend-go/internal/auth/`.
 
 ### Phase 3: Customer Catalog and Commerce
 

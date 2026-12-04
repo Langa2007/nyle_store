@@ -6,11 +6,17 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/langa2007/nyle_store/backend-go/internal/auth"
 	"github.com/langa2007/nyle_store/backend-go/internal/config"
 )
 
-func NewHandler(cfg config.Config) http.Handler {
+func NewHandler(cfg config.Config, authServices ...*auth.Service) http.Handler {
 	mux := http.NewServeMux()
+	for _, service := range authServices {
+		if service != nil {
+			service.RegisterRoutes(mux)
+		}
+	}
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			writeNotFound(w, r)

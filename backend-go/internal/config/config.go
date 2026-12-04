@@ -9,6 +9,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type Config struct {
@@ -18,6 +19,15 @@ type Config struct {
 	RedisURL              string
 	PublicAPIRateLimitMax int
 	AllowedOrigins        []string
+	JWTSecret             string
+	JWTRefreshSecret      string
+	JWTExpires            string
+	ResendAPIKey          string
+	ResendFromEmail       string
+	FrontendURL           string
+	VendorVerificationTTL time.Duration
+	VendorMagicLinkTTL    time.Duration
+	VendorLoginOTPTTL     time.Duration
 }
 
 func Load() (Config, error) {
@@ -178,6 +188,19 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 		}
 	}
 
+	verificationTTL, err := durationFrom(getenv, "VERIF_DURATION_HOURS", 24, time.Hour)
+	if err != nil {
+		return Config{}, err
+	}
+	magicLinkTTL, err := durationFrom(getenv, "MAGIC_LINK_DURATION_MINUTES", 20, time.Minute)
+	if err != nil {
+		return Config{}, err
+	}
+	loginOTPTTL, err := durationFrom(getenv, "LOGIN_OTP_DURATION_MINUTES", 10, time.Minute)
+	if err != nil {
+		return Config{}, err
+	}
+
 	origins := []string{
 		getenv("FRONTEND_URL"),
 		getenv("ADMIN_URL"),
@@ -195,7 +218,28 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 		RedisURL:              firstNonEmpty(getenv("REDIS_URL"), "redis://127.0.0.1:6379"),
 		PublicAPIRateLimitMax: publicRateLimit,
 		AllowedOrigins:        nonEmpty(origins),
+		JWTSecret:             strings.TrimSpace(getenv("JWT_SECRET")),
+		JWTRefreshSecret:      strings.TrimSpace(getenv("JWT_REFRESH_SECRET")),
+		JWTExpires:            firstNonEmpty(getenv("JWT_EXPIRES"), "2h"),
+		ResendAPIKey:          strings.TrimSpace(getenv("RESEND_API_KEY")),
+		ResendFromEmail:       firstNonEmpty(getenv("RESEND_FROM_EMAIL"), "Nyle Store <onboarding@resend.dev>"),
+		FrontendURL:           firstNonEmpty(getenv("FRONTEND_URL"), "https://nyle-luxe.vercel.app"),
+		VendorVerificationTTL: verificationTTL,
+		VendorMagicLinkTTL:    magicLinkTTL,
+		VendorLoginOTPTTL:     loginOTPTTL,
 	}, nil
+}
+
+func durationFrom(getenv func(string) string, key string, defaultValue int, unit time.Duration) (time.Duration, error) {
+	raw := strings.TrimSpace(getenv(key))
+	if raw == "" {
+		return time.Duration(defaultValue) * unit, nil
+	}
+	value, err := strconv.Atoi(raw)
+	if err != nil || value < 1 {
+		return 0, fmt.Errorf("%s must be a positive integer", key)
+	}
+	return time.Duration(value) * unit, nil
 }
 
 func normalizeDatabaseURL(raw, username, password, sslMode string) (string, error) {
