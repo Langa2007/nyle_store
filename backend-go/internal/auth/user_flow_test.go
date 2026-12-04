@@ -1,6 +1,8 @@
 package auth
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"testing"
@@ -58,6 +60,25 @@ func TestCustomerRegistrationAndPasswordResetFlow(t *testing.T) {
 	decodeAuthResponse(t, profile, &profileResponse)
 	if profile.StatusCode != http.StatusOK || profileResponse["email"] != "customer@example.test" {
 		t.Fatalf("user profile response: status=%d body=%v", profile.StatusCode, profileResponse)
+	}
+
+	updatedProfile := putAuthJSON(t, env.server.URL, "/api/user/"+fmt.Sprint(userResponse.User.ID), map[string]string{
+		"name": "Updated Customer", "phone": "+254700000000",
+	}, accessCookie)
+	var updatedProfileResponse map[string]any
+	decodeAuthResponse(t, updatedProfile, &updatedProfileResponse)
+	if updatedProfile.StatusCode != http.StatusOK ||
+		updatedProfileResponse["name"] != "Updated Customer" ||
+		updatedProfileResponse["phone"] != "+254700000000" {
+		t.Fatalf("updated profile response: status=%d body=%v", updatedProfile.StatusCode, updatedProfileResponse)
+	}
+
+	var storedName, storedPhone string
+	if err := env.db.QueryRow("SELECT name, phone FROM users WHERE id = $1", userResponse.User.ID).Scan(&storedName, &storedPhone); err != nil {
+		t.Fatalf("read updated user profile: %v", err)
+	}
+	if storedName != "Updated Customer" || storedPhone != "+254700000000" {
+		t.Fatalf("stored profile = name %q, phone %q", storedName, storedPhone)
 	}
 
 	var storedPassword string
@@ -150,4 +171,25 @@ func TestCustomerRegistrationAndPasswordResetFlow(t *testing.T) {
 	if persistedCount != 1 {
 		t.Fatalf("persisted account count = %d, want 1", persistedCount)
 	}
+}
+
+func putAuthJSON(t *testing.T, endpoint, path string, body any, cookies ...*http.Cookie) *http.Response {
+	t.Helper()
+	encoded, err := json.Marshal(body)
+	if err != nil {
+		t.Fatalf("encode request: %v", err)
+	}
+	request, err := http.NewRequest(http.MethodPut, endpoint+path, bytes.NewReader(encoded))
+	if err != nil {
+		t.Fatalf("build request: %v", err)
+	}
+	request.Header.Set("Content-Type", "application/json")
+	for _, cookie := range cookies {
+		request.AddCookie(cookie)
+	}
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		t.Fatalf("send PUT request to %s: %v", path, err)
+	}
+	return response
 }

@@ -52,7 +52,7 @@ function VendorLoginContent() {
   const redirect = searchParams.get('redirect') || '/vendor/dashboard';
   const errorParam = searchParams.get('error');
 
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://nyle-store.onrender.com";
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   // Show error from URL parameter if exists
   useEffect(() => {

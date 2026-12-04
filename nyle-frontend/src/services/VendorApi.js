@@ -1,7 +1,7 @@
 // services/vendorApi.js
 import axios from 'axios';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://nyle-store.onrender.com';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 const API_BASE = API_BASE_URL.endsWith('/api') ? API_BASE_URL : `${API_BASE_URL}/api`;
 
 // Configure axios instance
@@ -216,7 +216,7 @@ export const submitForApproval = async (productId) => {
 // New: Get vendor profile
 export const getVendorProfile = async () => {
   try {
-    const response = await api.get('/vendor/profile');
+    const response = await api.get('/vendors/me');
     return response.data?.vendor || {};
   } catch (error) {
     console.error('Error fetching vendor profile:', error);

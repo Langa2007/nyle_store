@@ -18,6 +18,7 @@ func EnsureSchema(ctx context.Context, db *sql.DB) error {
 			ADD COLUMN IF NOT EXISTS refresh_token TEXT,
 			ADD COLUMN IF NOT EXISTS last_ip VARCHAR(45),
 			ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP,
+			ADD COLUMN IF NOT EXISTS phone VARCHAR(50),
 			ADD COLUMN IF NOT EXISTS cookie_preferences JSONB`,
 		`ALTER TABLE vendors
 			ADD COLUMN IF NOT EXISTS login_otp VARCHAR(255),

@@ -14,7 +14,7 @@ export default function LeadForm({ type = "kenyan" }) {
     const { getCoordinates, loading: geoLoading } = useGeolocation();
     const [coords, setCoords] = useState(null);
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://nyle-store.onrender.com";
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
     useEffect(() => {
         // Auto-detect location on mount for better UX

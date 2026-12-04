@@ -9,6 +9,7 @@ import Link from "next/link";
 import Image from "next/image";
 import NyleLogo from "@/components/branding/NyleLogo.png";
 import GoogleIdentitySync from "@/components/GoogleIdentitySync";
+import { signup } from "@/services/authService";
 
 function PasswordStrength({ password }) {
   if (!password) return null;
@@ -97,17 +98,7 @@ export default function SignupPage() {
 
     try {
       // Register user first
-      const registerResponse = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
-      });
-
-      const registerData = await registerResponse.json();
-
-      if (!registerResponse.ok) {
-        throw new Error(registerData.message || "Registration failed");
-      }
+      await signup({ name, email, password });
 
       // Auto sign in after registration
       const signInResult = await signIn("credentials", {

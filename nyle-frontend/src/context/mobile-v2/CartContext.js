@@ -3,7 +3,7 @@ import { createContext, useContext, useState, useEffect } from "react";
 
 const CartContext = createContext(null);
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://nyle-store.onrender.com";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export function CartProvider({ children }) {
   const [cart, setCart] = useState([]);

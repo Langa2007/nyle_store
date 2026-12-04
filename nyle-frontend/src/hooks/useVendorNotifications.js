@@ -21,7 +21,7 @@ export function useVendorNotifications(pollingIntervalMs = 60000) {
         }
 
         try {
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://nyle-store.onrender.com";
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
             const res = await fetch(`${API_URL}/api/vendor/auth/notification-summary`, {
                 headers: {
                     'Authorization': `Bearer ${token}`,

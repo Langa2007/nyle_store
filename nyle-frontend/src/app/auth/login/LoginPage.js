@@ -34,7 +34,7 @@ export default function LoginPage() {
   const [resetSuccess, setResetSuccess] = useState(false);
 
 
-  const RAW_URL = process.env.NEXT_PUBLIC_API_URL || "https://nyle-store.onrender.com";
+  const RAW_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
   const API_URL = RAW_URL.endsWith("/api") ? RAW_URL.slice(0, -4) : RAW_URL;
 
   const handleLogin = async (e) => {

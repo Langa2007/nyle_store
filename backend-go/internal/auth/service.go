@@ -82,6 +82,7 @@ func (s *Service) RegisterRoutes(mux *http.ServeMux) {
 	mux.Handle("POST /api/users/register", s.withLimiter(s.limiters.Auth, http.HandlerFunc(s.registerBodyUser)))
 	mux.Handle("POST /api/users/login", s.withLimiter(s.limiters.Auth, http.HandlerFunc(s.loginBodyUser)))
 	mux.HandleFunc("GET /api/user/{id}", s.getProfile)
+	mux.Handle("PUT /api/user/{id}", s.UserAuth(http.HandlerFunc(s.updateProfile)))
 	mux.Handle("POST /api/user/register", s.withLimiter(s.limiters.Auth, http.HandlerFunc(s.registerLegacyUser)))
 	mux.HandleFunc("POST /api/user/cookie-preferences", s.updateCookiePreferences)
 

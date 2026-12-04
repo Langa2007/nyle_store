@@ -1,5 +1,5 @@
 const configuredApiUrl =
-  process.env.NEXT_PUBLIC_API_URL || "https://nyle-store.onrender.com";
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 const normalizedApiUrl = configuredApiUrl.replace(/\/+$/, "");
 const apiBaseUrl = normalizedApiUrl.endsWith("/api")
   ? normalizedApiUrl

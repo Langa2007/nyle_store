@@ -24,7 +24,7 @@ import {
   FaHeart
 } from "react-icons/fa";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://nyle-store.onrender.com";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export default function ProductDetailPage() {
   const { id } = useParams();

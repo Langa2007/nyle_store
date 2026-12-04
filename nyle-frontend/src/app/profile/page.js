@@ -20,7 +20,7 @@ export default function ProfilePage() {
     const [newLocation, setNewLocation] = useState({ name: "", address: "", is_default: false });
     const [showAddForm, setShowAddForm] = useState(false);
     const [submittingLocation, setSubmittingLocation] = useState(false);
-    const [userData, setUserData] = useState({ phone: "", language: "English (US)" });
+    const [userData, setUserData] = useState({ name: "", phone: "", language: "English (US)" });
     const [isEditing, setIsEditing] = useState(false);
     const [editForm, setEditForm] = useState({ name: "", phone: "" });
     const [updatingProfile, setUpdatingProfile] = useState(false);
@@ -34,18 +34,19 @@ export default function ProfilePage() {
                 const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
                 // Fetch Profile Info
                 try {
-                    const profileRes = await fetch(`${baseUrl}/api/users/profile`, {
+                    const profileRes = await fetch(`${baseUrl}/api/user/${encodeURIComponent(session.user.id)}`, {
                         headers: { "Content-Type": "application/json" },
                         credentials: "include"
                     });
                     if (profileRes.ok) {
                         const data = await profileRes.json();
                         setUserData({
+                            name: data.name || session.user.name || "",
                             phone: data.phone || data.phone_number || "",
                             language: data.language || "English (US)"
                         });
                         setEditForm({
-                            name: session.user.name,
+                            name: data.name || session.user.name || "",
                             phone: data.phone || data.phone_number || ""
                         });
                     }
@@ -229,7 +230,7 @@ export default function ProfilePage() {
                                                         onClick={async () => {
                                                             setUpdatingProfile(true);
                                                             try {
-                                                                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/profile`, {
+                                                                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/user/${encodeURIComponent(session.user.id)}`, {
                                                                     method: "PUT",
                                                                     headers: {
                                                                         "Content-Type": "application/json",
@@ -239,7 +240,12 @@ export default function ProfilePage() {
                                                                 });
                                                                 if (res.ok) {
                                                                     toast.success("Profile updated!");
-                                                                    setUserData(prev => ({ ...prev, phone: editForm.phone }));
+                                                                    const data = await res.json();
+                                                                    setUserData(prev => ({
+                                                                        ...prev,
+                                                                        name: data.name || editForm.name,
+                                                                        phone: data.phone || ""
+                                                                    }));
                                                                     setIsEditing(false);
                                                                 } else {
                                                                     toast.error("Failed to update profile");
@@ -274,7 +280,7 @@ export default function ProfilePage() {
                                                         className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
                                                     />
                                                 ) : (
-                                                    <p className="text-gray-900 font-semibold">{session.user.name}</p>
+                                                    <p className="text-gray-900 font-semibold">{userData.name || session.user.name}</p>
                                                 )}
                                             </div>
                                             <div>

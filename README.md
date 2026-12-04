@@ -12,7 +12,7 @@ Nyle Store currently includes:
 - A vendor journey covering onboarding, product submission, order handling, and vendor-specific workflows.
 - An admin dashboard for approvals, catalog control, category management, newsletter operations, lead tracking, partner management, and reported issue review.
 - A buyer mobile app for mobile-first shopping flows.
-- An Express/PostgreSQL backend that supports authentication, orders, products, cart, support, newsletter, reporting, location, vendor, and admin APIs.
+- A Go/PostgreSQL API used by the customer storefront and Vue admin dashboard for authentication, orders, products, cart, support, newsletter, reporting, location, vendor, and admin workflows.
 
 ## Key Capabilities
 
@@ -42,21 +42,21 @@ If legal, audit, or certification language needs to be narrowed for external pub
 
 - `nyle-frontend/`: Main Next.js storefront for buyers and vendor-facing web flows.
 - `admin-vue/`: Vue 3 admin console port for moderation, approvals, reporting, and operational control.
-- `admin-dashboard/`: Existing Next.js admin console retained temporarily for Vue parity testing.
+- `admin-dashboard/`: Existing TypeScript/Next.js admin console retained for later removal; it is not part of the Go API frontend switch.
 - `buyer_mobile_app/`: Flutter-based mobile application for customer shopping experiences.
 - `controllers/`, `routes/`, `models/`, `middleware/`: Core Express API layers.
 - `db/`: Database connection and initialization logic.
 - `services/`: Shared infrastructure and background service code.
 - `config/`: External service configuration.
-- `backend-go/`: Go backend parity migration in progress; not yet a replacement for Express.
+- `backend-go/`: Go API deployed as the backend for the storefront and Vue admin.
 
 ## Core Stack
 
 - **Frontend**: Next.js, React, Tailwind CSS, Framer Motion
 - **Admin dashboard (new)**: Vue 3, Vite, Vue Router
 - **Admin dashboard (legacy comparison app)**: Next.js, React, TanStack React Query
-- **Backend (current default)**: Node.js, Express
-- **Backend migration**: Go implementation in `backend-go/` (partial; Express remains the supported runtime)
+- **Backend**: Go implementation in `backend-go/`
+- **Legacy backend**: Node.js/Express files are retained during migration cleanup and are not the API target for the storefront or Vue admin
 - **Database**: PostgreSQL
 - **ORM / DB access**: Prisma in the frontend app, SQL/pg access in the backend
 - **Authentication**: NextAuth, credential auth, Google identity integration, JWT-based admin auth
@@ -77,9 +77,9 @@ npm run start
 
 The backend entrypoint is `index.js`. It serves the Express API and initializes the database schema on startup.
 
-### Go backend (parity development only)
+### Go backend
 
-The Go service is being ported in verified batches. It provides health routes, global and auth-specific rate limiting, user, admin, vendor, OTP/magic-link, and password-reset authentication routes, plus admin notification, customer/admin order, and vendor application/profile routes. The Go API also implements the unique operations from the legacy unmounted admin/vendor route modules, including admin user detail and vendor listing. Overlapping vendor approval/rejection paths retain the active mounted Express contract. Most API routes and cross-stack behavior still require parity verification, so keep Express as the default until full route parity and critical workflows are verified. See the [backend parity gap inventory](.github/modernize/rearchitecture/artifacts/backend-parity-gaps.md) for known differences and remaining verification work.
+The Go service provides the API consumed by the storefront and Vue admin. Start it locally with:
 
 ```bash
 cd backend-go
@@ -115,7 +115,7 @@ npm install
 npm run dev
 ```
 
-This runs the main buyer-facing web app.
+This runs the buyer-facing web app. By default, its Go API origin is `http://localhost:5000`. Copy `.env.example` to `.env.local`; set `NEXT_PUBLIC_API_URL` to the deployed Go service URL in the frontend's build environment.
 
 ### 3. Vue Admin Dashboard
 
@@ -126,7 +126,7 @@ npm install
 npm run dev
 ```
 
-This runs the Vue admin panel at `http://localhost:5174`. It calls the backend at `http://localhost:5000` by default; set `VITE_API_URL` in `admin-vue/.env` to override it. The existing Next.js console in `admin-dashboard/` is kept until the Vue workflows are tested and confirmed.
+This runs the Vue admin panel at `http://localhost:5174`. It calls the Go backend at `http://localhost:5000` by default; set `VITE_API_URL` in `admin-vue/.env` to the deployed Go service URL for production builds. Set `FRONTEND_URL` and `ADMIN_URL` on the Go service to the exact deployed storefront and Vue admin origins. The old TypeScript/Next.js admin remains untouched and is intended for later deletion.
 
 ### 4. Existing Next.js Admin (parity comparison)
 

@@ -1,5 +1,5 @@
 const getBaseUrl = () => {
-    const envUrl = process.env.NEXT_PUBLIC_API_URL || "https://nyle-store.onrender.com";
+    const envUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
     return envUrl.endsWith("/api") ? envUrl : `${envUrl.replace(/\/$/, "")}/api`;
 };
 

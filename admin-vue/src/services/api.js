@@ -1,4 +1,11 @@
-const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/$/, "");
+export function normalizeApiUrl(value = import.meta.env.VITE_API_URL) {
+  const configuredApiUrl = (value || "http://localhost:5000").replace(/\/+$/, "");
+  return configuredApiUrl.endsWith("/api")
+    ? configuredApiUrl.slice(0, -4)
+    : configuredApiUrl;
+}
+
+const API_URL = normalizeApiUrl();
 
 async function send(path, options = {}) {
   const headers = new Headers(options.headers || {});

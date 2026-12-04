@@ -1,5 +1,5 @@
 // services/authService.js
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://nyle-store.onrender.com";
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 const API = BASE_URL.endsWith("/api") ? BASE_URL : `${BASE_URL}/api`;
 
 export const signup = async ({ name, email, password }) => {

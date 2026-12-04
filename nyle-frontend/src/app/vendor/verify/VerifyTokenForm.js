@@ -17,7 +17,7 @@ export default function VendorVerifyPage() {
   const [resending, setResending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
 
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://nyle-store.onrender.com";
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   // Pre-fill email from search params or localStorage
   useEffect(() => {

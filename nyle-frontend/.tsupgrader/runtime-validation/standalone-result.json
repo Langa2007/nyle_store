@@ -1,0 +1,111 @@
+{
+  "planHash": "8070bd569ebf8a6ffa67ca4e6429f4970cb878a9ff8a7e3e87f7453b579f3825",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-04T20:21:49.3295432Z",
+  "retryCount": 2,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 49755,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "production-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\n\u003E nyle-frontend@0.1.0 build\n\u003E prisma generate \u0026\u0026 next build\n\nLoaded Prisma config from prisma.config.ts.\n\nPrisma schema loaded from prisma/schema.prisma.\n\n\u2714 Generated Prisma Client (v7.3.0) to ./node_modules/@prisma/client in 549ms\n\nStart by importing your Prisma Client (See: https://pris.ly/d/importing-client)\n\n\n\u25B2 Next.js 16.1.1 (Turbopack)\n\n  Creating an optimized production build ...\n\u2713 Compiled successfully in 23.1s\n  Running TypeScript ...\n  Collecting page data using 7 workers ...\n[Prisma] DATABASE_URL is not set in environment variables\n[Prisma] DATABASE_URL is not set in environment variables\n[Prisma] DATABASE_URL is not set in environment variables\n  Generating static pages using 7 workers (0/70) ...\n  Generating static pages using 7 workers (17/70) \n  Generating static pages using 7 workers (34/70) \n  Generating static pages using 7 workers (52/70) \n\u2713 Generating static pages using 7 workers (70/70) in 3.4s\n  Finalizing page optimization ...\n\nRoute (app)\n\u250C \u25CB /\n\u251C \u0192 /_not-found\n\u251C \u25CB /about/careers\n\u251C \u25CB /about/know-nyle\n\u251C \u25CB /about/newsletter\n\u251C \u25CB /about/partners\n\u251C \u25CB /about/partners/apply\n\u251C \u0192 /api/auth/[...nextauth]\n\u251C \u0192 /api/auth/register\n\u251C \u25CB /auth/login\n\u251C \u25CB /auth/popup-callback\n\u251C \u25CB /auth/privacy\n\u251C \u25CB /auth/register\n\u251C \u25CB /auth/signup\n\u251C \u25CB /auth/terms\n\u251C \u25CB /cart\n\u251C \u25CB /categories\n\u251C \u25CB /checkout\n\u251C \u25CB /dashboard\n\u251C \u25CB /deals\n\u251C \u25CB /mobile-v2\n\u251C \u0192 /mobile-v2/api/auth/[...nextauth]\n\u251C \u25CB /mobile-v2/cart\n\u251C \u25CB /mobile-v2/categories\n\u251C \u25CB /mobile-v2/deals\n\u251C \u25CB /mobile-v2/orders\n\u251C \u25CB /mobile-v2/products\n\u251C \u25CB /mobile-v2/profile\n\u251C \u25CB /mobile-v2/settings\n\u251C \u25CB /mobile-v2/shop\n\u251C \u25CB /mobile-v2/support/privacy\n\u251C \u0192 /orders\n\u251C \u25CB /others/accessibility\n\u251C \u25CB /others/cookies\n\u251C \u25CB /others/privacy\n\u251C \u25CB /others/sitemap\n\u251C \u25CB /others/terms\n\u251C \u25CB /payments/methods\n\u251C \u25CB /payments/policies\n\u251C \u25CB /payments/protection\n\u251C \u25CB /payments/returns\n\u251C \u25CB /payments/secure-checkout\n\u251C \u25CB /products\n\u251C \u0192 /products/[id]\n\u251C \u25CB /profile\n\u251C \u25CB /source/logistics\n\u251C \u25CB /source/quotation\n\u251C \u25CB /source/shipping-policies\n\u251C \u25CB /source/suppliers\n\u251C \u25CB /source/trade-assurance\n\u251C \u25CB /support/contact\n\u251C \u25CB /support/faqs\n\u251C \u25CB /support/help-center\n\u251C \u0192 /support/help-center/[category]\n\u251C \u25CB /support/reviews\n\u251C \u25CB /vendor/about\n\u251C \u25CB /vendor/app\n\u251C \u25CB /vendor/dashboard\n\u251C \u25CB /vendor/faq\n\u251C \u25CB /vendor/kenyansellers\n\u251C \u25CB /vendor/login\n\u251C \u25CB /vendor/magic-login\n\u251C \u0192 /vendor/orders\n\u251C \u25CB /vendor/overseas-sellers\n\u251C \u25CB /vendor/policies\n\u251C \u25CB /vendor/privacy\n\u251C \u0192 /vendor/products\n\u251C \u25CB /vendor/quotations\n\u251C \u25CB /vendor/security\n\u251C \u0192 /vendor/settings\n\u251C \u25CB /vendor/shipping-logistics\n\u251C \u25CB /vendor/signup\n\u251C \u25CB /vendor/support\n\u251C \u25CB /vendor/terms\n\u251C \u25CB /vendor/verify\n\u251C \u25CB /vendor/verify-email\n\u251C \u25CB /vendor/why-sell\n\u2514 \u25CB /wishlist\n\n\n\u0192 Proxy (Middleware)\n\n\u25CB  (Static)   prerendered as static content\n\u0192  (Dynamic)  server-rendered on demand\n\n",
+        "durationMs": 78812
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\n\u003E nyle-frontend@0.1.0 test\n\u003E vitest run\n\n\n RUN  v4.1.12 /home/langa/Projects/nyle_store/nyle-frontend\n\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)\n   Start at  23:21:33\n   Duration  698ms (transform 65ms, setup 0ms, import 103ms, tests 203ms, environment 0ms)\n\n",
+        "durationMs": 1905,
+        "testResults": {
+          "testFramework": "vitest",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 2,
+          "testsPassed": 2,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": false
+        }
+      },
+      {
+        "name": "home-page-responds",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!DOCTYPE html\u003E\u003Chtml lang=\u0022en\u0022\u003E\u003Chead\u003E\u003Cmeta charSet=\u0022utf-8\u0022/\u003E\u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1\u0022/\u003E\u003Clink rel=\u0022preload\u0022 as=\u0022image\u0022 imageSrcSet=\u0022/_next/image?url=%2F_next%2Fstatic%2Fmedia%2FNyleLogo.484c5345.png\u0026amp;w=48\u0026amp;q=75 1x, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2FNyleLogo.484c5345.png\u0026amp;w=96\u0026amp;q=75 2x\u0022/\u003E\u003Clink rel=\u0022stylesheet\u0022 href=\u0022/_next/static/chunks/_24adb26c._.css\u0022 data-precedence=\u0022next_static/chunks/_24adb26c._.css\u0022/\u003E\u003Clink rel=\u0022preload\u0022 as=\u0022script\u0022 fetchPriority=\u0022low\u0022 href=\u0022/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_956a0d3a._.js\u0022/\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_react-dom_1e674e59._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_9212ccad._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_1dd7fb59.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_a0e4c7b4._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_client_17643121._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_f3530cac._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_%40swc_helpers_cjs_d80fb378._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/_a0ff3932._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/turbopack-_23a915ee._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_be32b49c._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/src_app_favicon_ico_mjs_81d86e48._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/src_a58acacc._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dd092c7c._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_react-icons_fa_index_mjs_0459ff00._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_react-icons_fi_index_mjs_0a78009b._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_react-icons_lib_844c6c50._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_motion-dom_dist_es_b195f008._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_framer-motion_dist_es_1c28304b._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_b4687c46._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/src_app_layout_1cf6b850.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/src_app_error_5ae81633.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/src_app_error_97120327.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/src_app_not-found_97120327.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/src_2e57a859._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_a51a2a6a._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/src_app_page_97120327.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/_3c175e5d._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/src_app_global-error_1cf6b850.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Clink rel=\u0022preload\u0022 href=\u0022https://accounts.google.com/gsi/client\u0022 as=\u0022script\u0022/\u003E\u003Cmeta name=\u0022next-size-adjust\u0022 content=\u0022\u0022/\u003E\u003Ctitle\u003ENyle Store\u003C/title\u003E\u003Cmeta name=\u0022description\u0022 content=\u0022Shop smarter with Nyle Store.\u0022/\u003E\u003Clink rel=\u0022manifest\u0022 href=\u0022/manifest.json\u0022/\u003E\u003Clink rel=\u0022shortcut icon\u0022 href=\u0022/favicon.png\u0022/\u003E\u003Clink rel=\u0022icon\u0022 href=\u0022/favicon.ico?favicon.0b3bf435.ico\u0022 sizes=\u0022256x256\u0022 type=\u0022image/x-icon\u0022/\u003E\u003Clink rel=\u0022icon\u0022 href=\u0022/favicon.png\u0022 type=\u0022image/png\u0022 sizes=\u002232x32\u0022/\u003E\u003Clink rel=\u0022icon\u0022 href=\u0022/nyle-mark.svg\u0022 type=\u0022image/svg\u002Bxml\u0022/\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_build_polyfills_polyfill-nomodule.js\u0022 noModule=\u0022\u0022\u003E\u003C/script\u003E\u003C/head\u003E\u003Cbody class=\u0022overflow-hidden\u0022\u003E\u003Cdiv hidden=\u0022\u0022\u003E\u003C!--$--\u003E\u003C!--/$--\u003E\u003C/div\u003E\u003C!--$--\u003E\u003C!--/$--\u003E\u003Cnav class=\u0022jsx-d571a3d1a05910b1 fixed top-0 left-0 right-0 z-50 transition-all duration-500 bg-gradient-to-r from-[#070b17] via-[#0d1530] to-[#0a0e1c] backdrop-blur-xl translate-y-0\u0022\u003E\u003Cdiv class=\u0022jsx-d571a3d1a05910b1 bg\n\u2026[truncated]",
+        "durationMs": 14220
+      }
+    ],
+    "executions": [
+      {
+        "source": "setup[0]",
+        "resolvedExecutable": "/home/langa/.config/nvm/versions/node/v22.23.3/bin/npm",
+        "args": [
+          "ci"
+        ],
+        "cwd": "/home/langa/Projects/nyle_store/nyle-frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "linux"
+      },
+      {
+        "source": "production-build",
+        "resolvedExecutable": "/home/langa/.config/nvm/versions/node/v22.23.3/bin/npm",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "/home/langa/Projects/nyle_store/nyle-frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "linux"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "/home/langa/.config/nvm/versions/node/v22.23.3/bin/npm",
+        "args": [
+          "test"
+        ],
+        "cwd": "/home/langa/Projects/nyle_store/nyle-frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "linux"
+      },
+      {
+        "source": "home-page-responds",
+        "resolvedExecutable": "/home/langa/.config/nvm/versions/node/v22.23.3/bin/npm",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--port",
+          "3000"
+        ],
+        "cwd": "/home/langa/Projects/nyle_store/nyle-frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "linux"
+      }
+    ]
+  }
+}

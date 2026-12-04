@@ -96,5 +96,10 @@ set `DATABASE_TARGET=neon` with `DATABASE_URL_NEON`, or use
 `RESEND_API_KEY`, Cloudinary credentials, and other provider settings when
 those features are enabled. Redis must be reachable during startup.
 
+Set `FRONTEND_URL` and `ADMIN_URL` to the exact deployed storefront and Vue
+admin origins. Set `NEXT_PUBLIC_API_URL` in the storefront build environment
+and `VITE_API_URL` in the Vue admin build environment to this Go service's
+origin; use the same origin without a trailing `/api`.
+
 The Docker build context excludes `.env` files. Do not copy local environment
 files into the image or commit their contents.

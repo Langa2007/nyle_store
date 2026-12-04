@@ -8,7 +8,7 @@ import { useCart } from "@/context/CartContext/page";
 import { FiArrowLeft, FiMapPin, FiCreditCard, FiShoppingBag, FiNavigation } from "react-icons/fi";
 import useGeolocation from "@/hooks/useGeolocation";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://nyle-store.onrender.com";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export default function CheckoutPage() {
   const params = useSearchParams();

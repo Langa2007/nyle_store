@@ -144,7 +144,7 @@ function HomeContent() {
 
     setNewsletterStatus("loading");
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://nyle-store.onrender.com'}/api/newsletter/subscribe`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/newsletter/subscribe`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: newsletterEmail }),
@@ -245,7 +245,7 @@ function HomeContent() {
   useEffect(() => {
     const fetchHeroSlides = async () => {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://nyle-store.onrender.com'}/api/hero/active`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/hero/active`);
         if (res.ok) {
           const data = await res.json();
           setHeroSlides(Array.isArray(data) ? data : []);

@@ -223,7 +223,7 @@ export default function VendorInterest() {
     const fullLocation = `${form.location_city}, ${form.location_country}`;
 
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://nyle-store.onrender.com"}/api/vendor-leads/submit`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/vendor-leads/submit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

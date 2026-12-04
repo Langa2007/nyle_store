@@ -10,7 +10,7 @@ export default function VerifyEmailContent() {
   const token = searchParams.get("token");
   const [status, setStatus] = useState("verifying");
 
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://nyle-store.onrender.com";
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   useEffect(() => {
     if (!token) {

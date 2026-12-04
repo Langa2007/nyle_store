@@ -13,7 +13,7 @@ export default function AuthModal() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://nyle-store.onrender.com";
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
     const handleSubmit = async (e) => {
         e.preventDefault();

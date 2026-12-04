@@ -19,7 +19,7 @@ export default function ReviewsPage() {
     rating: 5,
   });
 
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://nyle-store.onrender.com';
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
   useEffect(() => {
     fetchStats();

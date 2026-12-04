@@ -1,6 +1,6 @@
 // src/services/userservice.js
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://nyle-store.onrender.com";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 // Register a new user.
 export async function registerUser(userData) {
@@ -32,9 +32,9 @@ export async function loginUser(credentials) {
   return res.json();
 }
 
-//Fetch current user profile.
-export async function getUserProfile() {
-  const res = await fetch(`${API_URL}/api/users/profile`, {
+// Fetch the current user's profile by ID.
+export async function getUserProfile(userId) {
+  const res = await fetch(`${API_URL}/api/user/${encodeURIComponent(userId)}`, {
     headers: { "Content-Type": "application/json" },
     credentials: "include",
   });
