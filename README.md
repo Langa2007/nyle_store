@@ -41,7 +41,8 @@ If legal, audit, or certification language needs to be narrowed for external pub
 ## Repository Structure
 
 - `nyle-frontend/`: Main Next.js storefront for buyers and vendor-facing web flows.
-- `admin-dashboard/`: Internal admin console used for moderation, approvals, reporting, and operational control.
+- `admin-vue/`: Vue 3 admin console port for moderation, approvals, reporting, and operational control.
+- `admin-dashboard/`: Existing Next.js admin console retained temporarily for Vue parity testing.
 - `buyer_mobile_app/`: Flutter-based mobile application for customer shopping experiences.
 - `controllers/`, `routes/`, `models/`, `middleware/`: Core Express API layers.
 - `db/`: Database connection and initialization logic.
@@ -51,7 +52,8 @@ If legal, audit, or certification language needs to be narrowed for external pub
 ## Core Stack
 
 - **Frontend**: Next.js, React, Tailwind CSS, Framer Motion
-- **Admin dashboard**: Next.js, React, TanStack React Query
+- **Admin dashboard (new)**: Vue 3, Vite, Vue Router
+- **Admin dashboard (legacy comparison app)**: Next.js, React, TanStack React Query
 - **Backend**: Node.js, Express
 - **Database**: PostgreSQL
 - **ORM / DB access**: Prisma in the frontend app, SQL/pg access in the backend
@@ -84,7 +86,18 @@ npm run dev
 
 This runs the main buyer-facing web app.
 
-### 3. Admin Dashboard
+### 3. Vue Admin Dashboard
+
+From `admin-vue/`:
+
+```bash
+npm install
+npm run dev
+```
+
+This runs the Vue admin panel at `http://localhost:5174`. It calls the backend at `http://localhost:5000` by default; set `VITE_API_URL` in `admin-vue/.env` to override it. The existing Next.js console in `admin-dashboard/` is kept until the Vue workflows are tested and confirmed.
+
+### 4. Existing Next.js Admin (parity comparison)
 
 From `admin-dashboard/`:
 
@@ -93,9 +106,9 @@ npm install
 npm run dev
 ```
 
-This runs the internal admin panel.
+Use this app to compare existing admin behavior while validating the Vue port. It should not be removed until Vue parity is verified.
 
-### 4. Mobile App
+### 5. Mobile App
 
 From `buyer_mobile_app/`:
 
