@@ -1,6 +1,6 @@
 # Nyle Store Admin (Vue)
 
-This is the Vue 3/Vite admin application. The legacy TypeScript/Next.js `admin-dashboard/` is left untouched for later removal and is not the admin API target.
+This is the Vue 3/Vite admin application and it uses the Go backend.
 
 ## Run locally
 
@@ -9,9 +9,9 @@ npm install
 npm run dev
 ```
 
-The app runs at `http://localhost:5174`. By default, it calls the Go backend at `http://localhost:5000`. Set `VITE_API_URL` in an `admin-vue/.env` file to the Go API origin to override it. The origin may include a trailing `/api`; requests include credentials and use the backend's HttpOnly cookies.
+The app runs at `http://localhost:5174` and calls `https://nyle-store.onrender.com` by default. To use a local Go backend instead, set `VITE_API_URL=http://localhost:5000` in `admin-vue/.env.local` or in the shell that starts Vite. The origin may include a trailing `/api`; requests include credentials and use the backend's HttpOnly cookies.
 
-For Render, set `VITE_API_URL` to the deployed Go service URL in the environment used to build the Vue app. Configure the Go service's `ADMIN_URL` to the exact deployed Vue origin so credentialed API requests pass CORS checks.
+For a frontend deployment, set `VITE_API_URL` to the Go service URL in the environment used to build the Vue app if overriding the default. Configure the Go service's `ADMIN_URL` to the exact deployed Vue origin when it is not already in the backend's allowed origins.
 
 ## Build
 

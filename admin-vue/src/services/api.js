@@ -1,5 +1,5 @@
 export function normalizeApiUrl(value = import.meta.env.VITE_API_URL) {
-  const configuredApiUrl = (value || "http://localhost:5000").replace(/\/+$/, "");
+  const configuredApiUrl = (value || "https://nyle-store.onrender.com").replace(/\/+$/, "");
   return configuredApiUrl.endsWith("/api")
     ? configuredApiUrl.slice(0, -4)
     : configuredApiUrl;
