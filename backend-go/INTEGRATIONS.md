@@ -45,13 +45,15 @@ appended to existing gallery values.
 
 ## Email delivery
 
-Configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL` for the provider and
-`REDIS_URL` for background delivery. The Go bootstrap constructs a shared
-Resend sender and a BullMQ-compatible Redis queue named `emailQueue`. Auth,
-password-reset, vendor-lead, partner, public-content, and admin product
-notifications enqueue their email payloads; the worker delivers them through
-Resend. Queue acceptance errors are returned to the calling workflow, while
-provider errors are retried up to three attempts with exponential backoff.
+Configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL` for email delivery.
+`REDIS_URL` is optional: when omitted, emails are sent synchronously through
+Resend and no Redis client, queue, worker, or queue-admin routes are started.
+When both `REDIS_URL` and `RESEND_API_KEY` are configured, the Go bootstrap
+uses a BullMQ-compatible Redis queue named `emailQueue`. Auth, password-reset,
+vendor-lead, partner, public-content, and admin product notifications enqueue
+their email payloads; the worker delivers them through Resend. Queue
+acceptance errors are returned to the calling workflow, while provider errors
+are retried up to three attempts with exponential backoff.
 Successfully delivered job payloads are removed; failed jobs are retained for
 up to 15 minutes for operational retry/inspection. When `RESEND_API_KEY` is
 absent, application email calls keep the provider's explicit configuration
@@ -91,10 +93,12 @@ the API binds on all interfaces. Use `/api` as the health check path.
 
 Configure secrets and service URLs in the Render dashboard, not in the image:
 set `DATABASE_TARGET=neon` with `DATABASE_URL_NEON`, or use
-`DATABASE_TARGET=default` with `DATABASE_URL`. Also configure `REDIS_URL`,
-`JWT_SECRET`, and `JWT_REFRESH_SECRET`; add `GOOGLE_CLIENT_ID`,
+`DATABASE_TARGET=default` with `DATABASE_URL`. Configure `JWT_SECRET` and
+`JWT_REFRESH_SECRET`; add `REDIS_URL` only when Redis-backed email queuing is
+available. Without Redis, emails are sent synchronously through Resend. Add
+`GOOGLE_CLIENT_ID`,
 `RESEND_API_KEY`, Cloudinary credentials, and other provider settings when
-those features are enabled. Redis must be reachable during startup.
+those features are enabled.
 
 Set `FRONTEND_URL` and `ADMIN_URL` to the exact deployed storefront and Vue
 admin origins. Set `NEXT_PUBLIC_API_URL` in the storefront build environment

@@ -221,7 +221,7 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 		Port:                  port,
 		DatabaseTarget:        target,
 		DatabaseURL:           databaseURL,
-		RedisURL:              firstNonEmpty(getenv("REDIS_URL"), "redis://127.0.0.1:6379"),
+		RedisURL:              strings.TrimSpace(getenv("REDIS_URL")),
 		PublicAPIRateLimitMax: publicRateLimit,
 		AllowedOrigins:        nonEmpty(origins),
 		JWTSecret:             strings.TrimSpace(getenv("JWT_SECRET")),

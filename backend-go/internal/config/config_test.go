@@ -168,6 +168,21 @@ func TestLoadFromRequiresDatabaseURL(t *testing.T) {
 	}
 }
 
+func TestLoadFromLeavesRedisDisabledWhenNotConfigured(t *testing.T) {
+	cfg, err := LoadFrom(func(key string) string {
+		if key == "DATABASE_URL" {
+			return "postgres://localhost/nyle"
+		}
+		return ""
+	})
+	if err != nil {
+		t.Fatalf("LoadFrom() error = %v", err)
+	}
+	if cfg.RedisURL != "" {
+		t.Fatalf("RedisURL = %q, want disabled when REDIS_URL is unset", cfg.RedisURL)
+	}
+}
+
 func TestLoadFromRejectsInvalidPort(t *testing.T) {
 	_, err := LoadFrom(func(key string) string {
 		if key == "DATABASE_URL" {

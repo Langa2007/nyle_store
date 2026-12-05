@@ -33,7 +33,7 @@
 | Cloudinary uploads | Implemented through the injected Go Upload API adapter for admin/vendor product, company-logo, category, and hero uploads. | Uses `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`; upload/provider tests use local doubles, not production credentials. Details: `backend-go/INTEGRATIONS.md`. |
 | Neon PostgreSQL | Supported by Go configuration and database connection setup. | `DATABASE_TARGET=neon` selects `DATABASE_URL_NEON` and defaults SSL mode to `require`. With no explicit target, Go prefers a configured Neon URL, then local URL, then `DATABASE_URL`; local target defaults SSL to `disable`. Confirm the intended target in each deployment environment. |
 | Resend email | Implemented as the Go email provider used by the shared email workflows. | Uses `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. Provider delivery has test doubles; live delivery still requires valid service configuration. |
-| Redis/BullMQ email queue | Implemented with a BullMQ-compatible `emailQueue` and a Go worker. | Uses `REDIS_URL` (defaults to `redis://127.0.0.1:6379`). The Go API pings Redis during queue initialization, so Redis must be reachable at startup. Resend delivery is retried up to three attempts with exponential backoff. |
+| Redis/BullMQ email queue | Optional BullMQ-compatible `emailQueue` and Go worker. | Uses `REDIS_URL` only when Redis-backed email queuing is enabled alongside `RESEND_API_KEY`. Without Redis, the Go API skips Redis startup and sends email synchronously through Resend. Queue delivery retries up to three attempts with exponential backoff. |
 
 ### Route-count detail
 

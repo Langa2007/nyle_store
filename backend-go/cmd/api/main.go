@@ -35,20 +35,21 @@ func main() {
 		APIKey: cfg.ResendAPIKey,
 		Client: &http.Client{Timeout: 10 * time.Second},
 	}
-	emailQueue, err := integrations.NewEmailQueueService(cfg.RedisURL, emailSender, cfg.ResendFromEmail)
-	if err != nil {
-		log.Fatalf("initialize Redis email queue: %v", err)
-	}
-	defer func() {
-		if err := emailQueue.Close(); err != nil {
-			log.Printf("close Redis email queue: %v", err)
+	var (
+		emailQueue     *integrations.EmailQueueService
+		deliverySender auth.EmailSender = emailSender
+	)
+	if cfg.RedisURL != "" && cfg.ResendAPIKey != "" {
+		emailQueue, err = integrations.NewEmailQueueService(cfg.RedisURL, emailSender, cfg.ResendFromEmail)
+		if err != nil {
+			log.Fatalf("initialize Redis email queue: %v", err)
 		}
-	}()
-	var deliverySender auth.EmailSender = emailQueue
-	if cfg.ResendAPIKey == "" {
-		// Preserve the provider's explicit missing-configuration error instead
-		// of accepting jobs that the worker cannot deliver.
-		deliverySender = emailSender
+		defer func() {
+			if err := emailQueue.Close(); err != nil {
+				log.Printf("close Redis email queue: %v", err)
+			}
+		}()
+		deliverySender = emailQueue
 	}
 	mediaUploader := integrations.CloudinaryUploader{
 		CloudName: cfg.CloudinaryCloudName,
@@ -72,14 +73,17 @@ func main() {
 	if err != nil {
 		log.Fatalf("initialize Go API routes: %v", err)
 	}
-	emailQueue.SetAdminAuthorization(authService.VerifyAdmin)
-	queueCtx, cancelQueue := context.WithCancel(context.Background())
-	defer cancelQueue()
-	emailQueue.Start(queueCtx)
+	if emailQueue != nil {
+		emailQueue.SetAdminAuthorization(authService.VerifyAdmin)
+		queueCtx, cancelQueue := context.WithCancel(context.Background())
+		defer cancelQueue()
+		emailQueue.Start(queueCtx)
+		apiServices = append(apiServices, emailQueue)
+	}
 
 	server := &http.Server{
 		Addr:              net.JoinHostPort("", cfg.Port),
-		Handler:           platform.NewHandler(cfg, append(apiServices, emailQueue)...),
+		Handler:           platform.NewHandler(cfg, apiServices...),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,
