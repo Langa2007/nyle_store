@@ -18,6 +18,10 @@ const search = ref("");
 const statusFilter = ref("all");
 const resolutionMessages = reactive({});
 const statusDrafts = reactive({});
+const selectedVendorIds = ref([]);
+const detailRecord = ref(null);
+const detailLoading = ref(false);
+const sortBy = ref("newest");
 const form = reactive({});
 
 const fields = computed(() => {
@@ -37,16 +41,61 @@ const fields = computed(() => {
   return [];
 });
 
+const statusOptions = computed(() => ({
+  vendors: ["pending", "approved", "rejected", "active"],
+  orders: ["pending", "processing", "shipped", "delivered", "cancelled"],
+  leads: ["pending", "contacted", "link_sent", "rejected"],
+  partners: ["pending", "approved", "rejected", "termination_notice", "terminated"],
+  reports: ["open", "resolved"],
+  reviews: ["pending", "approved", "rejected"],
+}[props.feature] || []));
+
 const searchableRecords = computed(() => {
   const term = search.value.trim().toLowerCase();
-  return records.value.filter((record) => {
+  const filtered = records.value.filter((record) => {
     const matchesText = !term || Object.values(record).some((value) =>
       String(value ?? "").toLowerCase().includes(term),
     );
-    const matchesStatus = statusFilter.value === "all" ||
+    const matchesStatus = statusFilter.value === "all" || statusOptions.value.length === 0 ||
       String(record.status || "open").toLowerCase() === statusFilter.value;
     return matchesText && matchesStatus;
   });
+  if (props.feature === "vendors") {
+    filtered.sort((a, b) => {
+      if (sortBy.value === "name") return displayName(a).localeCompare(displayName(b));
+      const dateA = new Date(a.created_at || 0).getTime();
+      const dateB = new Date(b.created_at || 0).getTime();
+      return sortBy.value === "oldest" ? dateA - dateB : dateB - dateA;
+    });
+  }
+  return filtered;
+});
+const visibleVendorIds = computed(() => searchableRecords.value.map(recordId));
+const allVisibleVendorsSelected = computed(() =>
+  visibleVendorIds.value.length > 0 &&
+  visibleVendorIds.value.every((id) => selectedVendorIds.value.includes(String(id))),
+);
+const selectedPendingVendors = computed(() => records.value.filter((record) =>
+  selectedVendorIds.value.includes(String(recordId(record))) &&
+  String(record.status).toLowerCase() === "pending",
+));
+const summaryStats = computed(() => {
+  if (props.feature === "categories") return [
+    { label: "Categories", value: records.value.length },
+    { label: "Products assigned", value: records.value.reduce((sum, record) => sum + Number(record.product_count || 0), 0) },
+    { label: "Categories in use", value: records.value.filter((record) => Number(record.product_count || 0) > 0).length },
+  ];
+  if (props.feature === "vendors") return [
+    { label: "Total vendors", value: records.value.length },
+    { label: "Pending review", value: records.value.filter((record) => record.status === "pending").length },
+    { label: "Approved / active", value: records.value.filter((record) => ["approved", "active"].includes(record.status)).length },
+  ];
+  if (props.feature === "partners") return [
+    { label: "Applications", value: records.value.length },
+    { label: "Pending review", value: records.value.filter((record) => record.status === "pending").length },
+    { label: "Approved", value: records.value.filter((record) => record.status === "approved").length },
+  ];
+  return [];
 });
 
 function extractRows(data) {
@@ -65,6 +114,7 @@ async function load() {
   loading.value = true;
   error.value = "";
   notice.value = "";
+  selectedVendorIds.value = [];
   try {
     const paths = {
       categories: "/api/admin/categories",
@@ -164,8 +214,96 @@ async function removeRecord(record) {
 }
 
 function displayName(record) {
-  return record.company_name || record.name || record.title || record.full_name ||
+  return record.company_name || record.legal_name || record.name || record.title || record.full_name ||
     record.organization_name || record.email || `#${recordId(record)}`;
+}
+
+function csvCell(value) {
+  const rawText = String(value ?? "");
+  const text = /^[\t\r\n ]*[=+\-@]/.test(rawText) ? `'${rawText}` : rawText;
+  return `"${text.replaceAll('"', '""')}"`;
+}
+
+function exportRecords() {
+  const columns = props.feature === "categories"
+    ? [["id", "ID"], ["name", "Name"], ["product_count", "Product count"], ["image_url", "Image URL"], ["created_at", "Created at"]]
+    : [["id", "ID"], ["legal_name", "Legal name"], ["company_name", "Company name"], ["email", "Email"], ["status", "Status"], ["created_at", "Created at"]];
+  const csv = [
+    columns.map(([, label]) => csvCell(label)).join(","),
+    ...searchableRecords.value.map((record) =>
+      columns.map(([key]) => csvCell(record[key])).join(","),
+    ),
+  ].join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${props.feature}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+function toggleVendorSelection(id) {
+  const key = String(id);
+  selectedVendorIds.value = selectedVendorIds.value.includes(key)
+    ? selectedVendorIds.value.filter((selectedId) => selectedId !== key)
+    : [...selectedVendorIds.value, key];
+}
+
+function toggleVisibleVendors() {
+  const ids = visibleVendorIds.value.map(String);
+  selectedVendorIds.value = allVisibleVendorsSelected.value
+    ? selectedVendorIds.value.filter((id) => !ids.includes(id))
+    : [...new Set([...selectedVendorIds.value, ...ids])];
+}
+
+function clearVendorSelection() {
+  selectedVendorIds.value = [];
+}
+
+async function bulkUpdateVendors(action) {
+  const vendors = selectedPendingVendors.value;
+  if (!vendors.length) return;
+  if (!window.confirm(`${action === "approve" ? "Approve" : "Reject"} ${vendors.length} selected pending vendor(s)?`)) return;
+  error.value = "";
+  notice.value = "";
+  const results = await Promise.allSettled(vendors.map((record) =>
+    apiRequest(`/api/admin/vendors/${encodeURIComponent(recordId(record))}/${action}`, { method: "PATCH" }),
+  ));
+  const failures = results.filter((result) => result.status === "rejected");
+  await load();
+  if (failures.length) {
+    error.value = `${results.length - failures.length} vendor(s) updated; ${failures.length} failed. ${failures[0].reason?.message || "Request failed"}`;
+  } else {
+    notice.value = `${vendors.length} vendor(s) ${action === "approve" ? "approved" : "rejected"}.`;
+  }
+}
+
+async function showDetails(record) {
+  detailLoading.value = true;
+  error.value = "";
+  detailRecord.value = record;
+  try {
+    detailRecord.value = props.feature === "vendors"
+      ? await apiRequest(`/api/admin/vendors/details/${encodeURIComponent(recordId(record))}`)
+      : record;
+  } catch (requestError) {
+    error.value = requestError.message;
+  } finally {
+    detailLoading.value = false;
+  }
+}
+
+function detailValue(value) {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+function canUpdatePartnerStatus(record) {
+  const status = statusDrafts[recordId(record)] || record.status;
+  return !["approved", "rejected", "termination_notice"].includes(status) || Boolean(record.contacted_at);
 }
 
 async function runAction(record, action) {
@@ -201,6 +339,7 @@ async function runAction(record, action) {
       const terminationReason = status === "termination_notice"
         ? window.prompt("Reason for termination notice:")
         : "";
+      if (status === "termination_notice" && !terminationReason?.trim()) return;
       body = jsonBody({ status, ...(terminationReason ? { terminationReason } : {}) });
     }
   } else if (props.feature === "reports") {
@@ -220,6 +359,8 @@ async function runAction(record, action) {
   }
 
   if (!path) return;
+  if (props.feature === "vendors" && action === "delete" &&
+      !window.confirm(`Delete ${displayName(record)}? This cannot be undone.`)) return;
   error.value = "";
   notice.value = "";
   try {
@@ -259,6 +400,12 @@ watch(() => props.feature, () => {
     <p v-if="error" class="error-message" role="alert">{{ error }}</p>
     <p v-if="notice" class="success-message" role="status">{{ notice }}</p>
 
+    <div v-if="summaryStats.length" class="stat-grid">
+      <article v-for="stat in summaryStats" :key="stat.label" class="stat-card">
+        <span>{{ stat.label }}</span><strong>{{ stat.value }}</strong>
+      </article>
+    </div>
+
     <template v-if="feature === 'settings'">
       <section class="panel">
         <h3>Session security</h3>
@@ -294,19 +441,32 @@ watch(() => props.feature, () => {
         <div><h3>{{ feature === "newsletter" ? "Subscribers" : "Records" }}</h3><span class="muted">{{ searchableRecords.length }} shown</span></div>
         <div class="toolbar">
           <input v-model="search" aria-label="Filter records" placeholder="Filter records" />
-          <select v-if="['reports','reviews'].includes(feature)" v-model="statusFilter" aria-label="Filter by status">
+          <select v-if="statusOptions.length" v-model="statusFilter" aria-label="Filter by status">
             <option value="all">All statuses</option>
-            <option v-for="status in (feature === 'reviews' ? ['pending','approved','rejected'] : ['open','resolved'])" :key="status" :value="status">{{ status }}</option>
+            <option v-for="status in statusOptions" :key="status" :value="status">{{ status.replaceAll("_", " ") }}</option>
           </select>
+          <select v-if="feature === 'vendors'" v-model="sortBy" aria-label="Sort vendors">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="name">Name A–Z</option>
+          </select>
+          <button v-if="['categories','vendors'].includes(feature)" class="secondary-button" type="button" @click="exportRecords">Export CSV</button>
         </div>
+      </div>
+      <div v-if="feature === 'vendors' && selectedVendorIds.length" class="bulk-actions">
+        <span>{{ selectedVendorIds.length }} selected ({{ selectedPendingVendors.length }} pending)</span>
+        <button class="small-button success-button" type="button" :disabled="!selectedPendingVendors.length" @click="bulkUpdateVendors('approve')">Approve selected</button>
+        <button class="small-button danger-button" type="button" :disabled="!selectedPendingVendors.length" @click="bulkUpdateVendors('reject')">Reject selected</button>
+        <button class="small-button" type="button" @click="clearVendorSelection">Clear</button>
       </div>
       <p v-if="loading" class="empty-state">Loading records…</p>
       <div v-else-if="!searchableRecords.length" class="empty-state">No records found.</div>
       <div v-else class="table-wrap">
         <table>
-          <thead><tr><th>Record</th><th>Details</th><th>Status</th><th>Actions</th></tr></thead>
+          <thead><tr><th v-if="feature === 'vendors'"><input type="checkbox" aria-label="Select visible vendors" :checked="allVisibleVendorsSelected" @change="toggleVisibleVendors" /></th><th>Record</th><th>Details</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody>
             <tr v-for="record in searchableRecords" :key="recordId(record)">
+              <td v-if="feature === 'vendors'"><input type="checkbox" :aria-label="`Select ${displayName(record)}`" :checked="selectedVendorIds.includes(String(recordId(record)))" @change="toggleVendorSelection(recordId(record))" /></td>
               <td><strong>{{ displayName(record) }}</strong><small v-if="record.email">{{ record.email }}</small><small v-else>#{{ recordId(record) }}</small></td>
               <td class="record-details">
                 <template v-if="feature === 'orders'">
@@ -330,6 +490,7 @@ watch(() => props.feature, () => {
                   {{ record.subtitle || record.button_text || record.image_url || "Slide" }}
                 </template>
                 <template v-else-if="feature === 'categories'">
+                  <img v-if="record.image_url" class="category-thumbnail" :src="record.image_url" :alt="`${record.name} category`" loading="lazy" />
                   {{ record.product_count ?? 0 }} products
                 </template>
                 <template v-else-if="feature === 'newsletter'">
@@ -342,7 +503,7 @@ watch(() => props.feature, () => {
               <td>
                 <span v-if="['orders','leads','partners'].includes(feature)">
                   <select v-model="statusDrafts[recordId(record)]" aria-label="Set status">
-                    <option v-for="status in (feature === 'orders' ? ['pending','processing','shipped','delivered','cancelled'] : feature === 'leads' ? ['pending','contacted','link_sent','rejected'] : ['pending','approved','rejected','termination_notice','terminated'])" :key="status" :value="status">{{ status.replaceAll("_", " ") }}</option>
+                    <option v-for="status in statusOptions" :key="status" :value="status">{{ status.replaceAll("_", " ") }}</option>
                   </select>
                 </span>
                 <span v-else class="status-pill">{{ record.status || (feature === "hero" ? record.is_active ? "active" : "inactive" : "—") }}</span>
@@ -368,7 +529,7 @@ watch(() => props.feature, () => {
                   </template>
                   <template v-else-if="feature === 'partners'">
                     <button v-if="!record.contacted_at" class="small-button" @click="runAction(record, 'contacted')">Mark contacted</button>
-                    <button class="small-button" @click="runAction(record, 'status')">Update status</button>
+                    <button class="small-button" :disabled="!canUpdatePartnerStatus(record)" :title="canUpdatePartnerStatus(record) ? '' : 'Mark as contacted first'" @click="runAction(record, 'status')">Update status</button>
                   </template>
                   <template v-else-if="feature === 'reports'">
                     <button v-if="record.status !== 'resolved'" class="small-button success-button" @click="runAction(record, 'resolve')">Resolve</button>
@@ -378,6 +539,7 @@ watch(() => props.feature, () => {
                     <button v-if="record.status !== 'rejected'" class="small-button danger-button" @click="runAction(record, 'rejected')">Reject</button>
                   </template>
                   <span v-else-if="feature === 'newsletter'" class="muted">—</span>
+                  <button v-if="['vendors','partners','reviews','reports','leads'].includes(feature)" class="small-button" type="button" @click="showDetails(record)">Details</button>
                 </div>
               </td>
             </tr>
@@ -385,5 +547,20 @@ watch(() => props.feature, () => {
         </table>
       </div>
     </section>
+
+    <div v-if="detailRecord" class="details-backdrop" @click.self="detailRecord = null">
+      <section class="details-panel" role="dialog" aria-modal="true" aria-label="Record details">
+        <div class="panel-heading">
+          <div><h3>{{ displayName(detailRecord) }}</h3><span class="muted">Complete record details</span></div>
+          <button class="secondary-button" type="button" @click="detailRecord = null">Close</button>
+        </div>
+        <p v-if="detailLoading" class="empty-state">Loading details…</p>
+        <dl v-else class="detail-list">
+          <template v-for="[key, value] in Object.entries(detailRecord)" :key="key">
+            <dt>{{ key.replaceAll("_", " ") }}</dt><dd>{{ detailValue(value) }}</dd>
+          </template>
+        </dl>
+      </section>
+    </div>
   </section>
 </template>
